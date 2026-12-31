@@ -1,3 +1,4 @@
+import { chiaveAI } from "@/features/assistente/chiave";
 import { rispondiConAI, rispondiSenzaAI } from "@/features/assistente/motore";
 import { leggiConfig, type Evento } from "@/features/assistente/tipi";
 import { requireStaff } from "@/lib/auth";
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
   if (utente.ruolo !== "admin" && permesso.data?.concesso === false) return new Response("Non hai il permesso di usare l'assistente.", { status: 403 });
   const config = leggiConfig(impostazioni.data?.find((x) => x.chiave === "assistente")?.valore);
   const negozio = String((impostazioni.data?.find((x) => x.chiave === "negozio")?.valore as { nome?: string } | undefined)?.nome ?? "");
-  const chiave = process.env.ANTHROPIC_API_KEY;
+  const chiave = chiaveAI();
   const finite = Number(usate.data ?? 0) >= config.limite;
 
   const codifica = new TextEncoder();

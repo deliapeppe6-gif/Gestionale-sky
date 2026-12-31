@@ -1,4 +1,5 @@
 import { Titolo } from "@/components/ui/Sezione";
+import { chiaveAI } from "@/features/assistente/chiave";
 import { leggiConfig } from "@/features/assistente/tipi";
 import type { Opzione } from "@/features/impostazioni/actions";
 import type { Controllo, DatiAdmin, Utente } from "@/features/impostazioni/components/Amministrazione";
@@ -42,7 +43,7 @@ async function datiAdmin(db: Db, io: string): Promise<DatiAdmin> {
     codici: codici.data.map((c) => ({ codice: String(c.codice), nome: String(c.nome), ore: Number(c.ore), lavoro: Boolean(c.lavoro) })),
     permessi: permessi.data.map((p) => ({ chiave: String(p.chiave), titolo: String(p.titolo), concesso: Boolean(p.concesso) })),
     negozio: leggiNegozio(gruppo("negozio")), avvisi: (gruppo("avvisi") ?? {}) as Record<string, boolean>, assistente: leggiConfig(gruppo("assistente")), conservazione: leggiConservazione(gruppo("conservazione")),
-    uso: { richieste: somma("richieste"), entrata: somma("token_in"), uscita: somma("token_out") }, chiaveAI: Boolean(process.env.ANTHROPIC_API_KEY),
+    uso: { richieste: somma("richieste"), entrata: somma("token_in"), uscita: somma("token_out") }, chiaveAI: chiaveAI() !== null,
   };
 }
 
