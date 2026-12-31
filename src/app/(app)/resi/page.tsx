@@ -1,20 +1,18 @@
 import { requireStaff } from "@/lib/auth";
-import { giornoValido, meseCorrente, meseValido, oggi } from "@/lib/date";
-import { elencoResi, opzioniResi } from "@/features/resi/queries";
+import { meseValido, oggi } from "@/lib/date";
+import { elencoResi, giorniFermo, opzioniResi } from "@/features/resi/queries";
 import { ResiView } from "@/features/resi/components/ResiView";
 
-export default async function Resi({ searchParams }: { searchParams: Promise<{ mese?: string; giorno?: string }> }) {
+export default async function Resi({ searchParams }: { searchParams: Promise<{ mese?: string }> }) {
   const p = await searchParams;
-  const giorno = giornoValido(p.giorno) ? p.giorno : "";
-  const mese = giorno ? giorno.slice(0, 7) : meseValido(p.mese) ? p.mese : meseCorrente();
+  const mese = meseValido(p.mese) ? p.mese : null;
   const { supabase, utente } = await requireStaff();
-  const [righe, opzioni] = await Promise.all([elencoResi(supabase, mese, giorno || undefined), opzioniResi(supabase)]);
+  const [righe, opzioni, fermo] = await Promise.all([elencoResi(supabase, mese), opzioniResi(supabase), giorniFermo(supabase)]);
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Giornaliero Resi / SOST</h1>
-      <ResiView key={`${mese}|${giorno}`} righe={righe} opzioni={opzioni} oggi={oggi()} mese={mese} giorno={giorno}
-        admin={utente.ruolo === "admin"} />
+      <h1 className="mb-4 text-2xl font-bold">Resi / SOST</h1>
+      <ResiView key={mese ?? ""} righe={righe} opzioni={opzioni} oggi={oggi()} mese={mese} giorniFermo={fermo} admin={utente.ruolo === "admin"} />
     </>
   );
 }

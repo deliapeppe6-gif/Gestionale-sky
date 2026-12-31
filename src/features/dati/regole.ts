@@ -93,9 +93,11 @@ export function interpretaConRegole(domanda: string, contesto: NomeFonte | null,
   }
   if (fonte === "resi") {
     if (prendi(/\bin lavorazione\b/)) metti("stato", "uguale", "IN_LAVORAZIONE");
-    else if (prendi(/\b(?:apert[oi]|non chius[oi]|da chiudere)\b/)) metti("stato", "diverso", "CHIUSO");
+    else if (prendi(/\b(?:apert[oi]|non chius[oi]|da chiudere)\b/)) metti("in_corso", "uguale", "true");
     else if (prendi(/\bchius[oi]\b/)) metti("stato", "uguale", "CHIUSO");
-    if (prendi(/\bscadut[oi]\b/)) { metti("scadenza", "da_oltre_giorni", "0"); if (!piano.filtri.some((f) => f.col === "stato")) metti("stato", "diverso", "CHIUSO"); }
+    if (prendi(/\bscadut[oi]\b/)) { metti("scadenza", "da_oltre_giorni", "0"); if (!piano.filtri.some((f) => f.col === "stato" || f.col === "in_corso")) metti("in_corso", "uguale", "true"); }
+    if (prendi(/\bannullat[oi]\b/)) metti("stato", "uguale", "ANNULLATO");
+    if (prendi(/\bpront[oi](?: al ritiro)?\b/)) metti("stato", "uguale", "PRONTO_RITIRO");
     if (prendi(/\bsostituzion[ei]\b/)) metti("lavorazione", "contiene", "SOSTITUZIONE");
     if (prendi(/\bsoas\b/)) metti("motivo", "contiene", "SOAS");
   }
@@ -106,6 +108,7 @@ export function interpretaConRegole(domanda: string, contesto: NomeFonte | null,
       if (prendi(/\bok\b/)) metti("esito", "uguale", "OK");
       else metti("esito", "diverso", "KO");
     }
+    if (c(/\bricaric/)) metti("categoria", "uguale", "RICARICA");
     if (prendi(/\b(?:con |in |col )?pos\b/)) metti("pos", "maggiore", "0");
     if (prendi(/\b(?:in |con )?contanti\b/)) metti("contanti", "maggiore", "0");
   }

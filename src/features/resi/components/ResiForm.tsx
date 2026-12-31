@@ -43,7 +43,8 @@ export function ResiForm({ opzioni, oggi, riga, fatto }:
       }}>
       <h2 className="mb-3 text-lg font-bold">{riga ? `Modifica cliente ${riga.cod_clt}` : "Nuova operazione"}</h2>
       <input type="hidden" name="id" value={riga?.id ?? ""} />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <input type="hidden" name="updated_at" value={riga?.updated_at ?? ""} />
+      <div className="grid gap-3 sm:grid-cols-2">
         <label className="block"><span className="etichetta">Data</span>
           <input className="campo" type="date" name="data" required defaultValue={riga?.data ?? oggi} /></label>
         <label className="block"><span className="etichetta">COD CLT</span>
@@ -56,6 +57,13 @@ export function ResiForm({ opzioni, oggi, riga, fatto }:
             spellCheck={false} maxLength={16} defaultValue={riga?.cod_fiscale ?? ""} /></label>
         <Tendina nome="motivo_disdetta" titolo="Motivo disdetta" voci={opzioni.motivo_disdetta} valore={riga?.motivo_disdetta} />
         <Tendina nome="motivo_sostituzione" titolo="Motivo sostituzione SOAS" voci={opzioni.motivo_sostituzione} valore={riga?.motivo_sostituzione} />
+        <label className="block"><span className="etichetta">Seriale o IMEI</span>
+          <input className="campo uppercase" name="seriale" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={60}
+            defaultValue={riga?.seriale ?? ""} /></label>
+        <label className="block"><span className="etichetta">Scadenza</span>
+          <input className="campo" type="date" name="scadenza" defaultValue={riga?.scadenza ?? ""} /></label>
+        <label className="block sm:col-span-2"><span className="etichetta">Note interne</span>
+          <input className="campo" name="note" maxLength={1000} defaultValue={riga?.note ?? ""} /></label>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button className="bottone" disabled={inCorso}>{inCorso ? "Salvataggio" : riga ? "Salva modifica" : "Salva"}</button>

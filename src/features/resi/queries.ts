@@ -5,24 +5,30 @@ import type { Reso } from "./columns";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
-export async function elencoResi(db: Client, mese: string, giorno?: string): Promise<Reso[]> {
-  const { inizio, fineEsclusa } = limitiMese(mese);
+/** `mese` nullo = tutti i resi ancora in corso, di qualunque mese. */
+export async function elencoResi(db: Client, mese: string | null): Promise<Reso[]> {
   const righe: Reso[] = [];
   // a blocchi: Supabase restituisce al massimo 1000 righe per richiesta
   for (let da = 0; ; da += 1000) {
-    let q = db.from("resi").select("*, profiles(nome)");
-    q = giorno ? q.eq("data", giorno) : q.gte("data", inizio).lt("data", fineEsclusa);
-    const { data, error } = await q
-      .order("data", { ascending: false }).order("created_at", { ascending: false }).order("id")
-      .range(da, da + 999);
+    let q = db.from("q_resi").select("*");
+    if (mese) {
+      const { inizio, fineEsclusa } = limitiMese(mese);
+      q = q.gte("data", inizio).lt("data", fineEsclusa);
+    } else q = q.in("stato", ["APERTO", "IN_LAVORAZIONE", "ATTESA_CORRIERE", "PRONTO_RITIRO"]);
+    const { data, error } = await q.order("data", { ascending: false }).order("id").range(da, da + 999);
     if (error) throw new Error("Lettura dei resi non riuscita.");
-    righe.push(...data.map(({ profiles, ...r }) => ({ ...r, operatore: profiles?.nome ?? "" }) as Reso));
+    righe.push(...(data as Reso[]));
     if (data.length < 1000) return righe;
   }
 }
 
+export async function giorniFermo(db: Client) {
+  const { data } = await db.from("parametri").select("valore").eq("chiave", "giorni_scadenza_reso").maybeSingle();
+  return Number(data?.valore ?? 7);
+}
+
 export async function opzioniResi(db: Client) {
-  const { data, error } = await db.from("opzioni").select("lista, valore").eq("attivo", true).order("ordine");
+  const { data, error } = await db.from("opzioni").select("lista, valore").eq("attivo", true).order("ordine").order("valore");
   if (error) throw new Error("Lettura dei menu non riuscita.");
   const per = (lista: string) => data.filter((o) => o.lista === lista).map((o) => o.valore as string);
   return {

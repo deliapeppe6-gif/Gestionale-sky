@@ -13,7 +13,7 @@ export function ChiediBar() {
   if (percorso === "/dati") return null; // la pagina ha già la sua barra
 
   return (
-    <form role="search" className="mb-4 flex gap-2" onSubmit={(e) => {
+    <form role="search" className="mb-4 flex gap-2 print:hidden" onSubmit={(e) => {
       e.preventDefault();
       if (!testo.trim()) return;
       passaggio.domanda = testo.trim();

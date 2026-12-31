@@ -1,4 +1,4 @@
-import { giornoValido, limitiMese, meseValido } from "@/lib/date";
+import { giornoValido, limitiMese, meseValido, spostaGiorni } from "@/lib/date";
 import type { Ruolo } from "@/config/menu";
 
 /** Allowlist di "Chiedi ai dati": ciò che non è scritto qui non si può interrogare.
@@ -25,9 +25,10 @@ export const CATALOGO = {
     titolo: "Resi / SOST", vista: "q_resi", ordine: "data",
     colonne: {
       data: d("Data"), cod_clt: t("Codice cliente"), cliente: t("Cliente"), motivo: t("Motivo"), lavorazione: t("Lavorazione"),
-      stato: t("Stato", ["APERTO", "IN_LAVORAZIONE", "CHIUSO"]), scadenza: d("Scadenza"), tech_apparato: t("Apparato"),
+      stato: t("Stato", ["APERTO", "IN_LAVORAZIONE", "ATTESA_CORRIERE", "PRONTO_RITIRO", "SOSTITUITO", "RIMBORSATO", "CHIUSO", "ANNULLATO"]), scadenza: d("Scadenza"), tech_apparato: t("Apparato"),
       cod_fiscale: t("Codice fiscale"), motivo_disdetta: t("Motivo disdetta"), motivo_sostituzione: t("Motivo sostituzione"),
-      operatore: t("Inserito da"),
+      operatore: t("Inserito da"), seriale: t("Seriale"), giacenza: n("Giorni"),
+      in_corso: { titolo: "In corso", tipo: "si_no" }, note: t("Note"),
     },
   },
   chiusure: {
@@ -43,14 +44,15 @@ export const CATALOGO = {
     colonne: {
       data: d("Data"), operatore: t("Operatore"), tipo: t("Tipo", ["VENDITA", "CARICO"]), importo: n("Importo"),
       contanti: n("Contanti"), pos: n("POS"), cliente: t("Cliente"), cellulare: t("Cellulare"), promo_attiva: t("Promo"),
-      proposta_comm: t("Proposta"), esito: t("Esito", ["OK", "KO"]), tag: t("Tag"), note: t("Note"),
+      proposta_comm: t("Proposta"), esito: t("Esito", ["OK", "KO"]), tag: t("Tag"), categoria: t("Categoria"),
+      altro_metodo: t("Altro pagamento", ["SATISPAY", "BONIFICO"]), note: t("Note"),
     },
   },
   registro: {
     titolo: "Registro modifiche", vista: "q_registro", soloAdmin: true, ordine: "id",
     colonne: {
       data: d("Data"), ora: t("Ora"), operatore: t("Utente"), tabella: t("Sezione"),
-      azione: t("Azione", ["INSERT", "UPDATE", "DELETE"]), riga: t("Riga"), prima: t("Prima"), dopo: t("Dopo"),
+      azione: t("Azione", ["INSERT", "UPDATE", "DELETE", "EXPORT"]), riga: t("Riga"), prima: t("Prima"), dopo: t("Dopo"), email: t("Email"),
     },
   },
 } satisfies Record<string, Fonte>;
@@ -165,12 +167,6 @@ function validaFiltro(fonte: Fonte, f: Record<string, unknown>): Filtro | null {
   }
   return val ? { col, op: o, val } : null;
 }
-
-const spostaGiorni = (iso: string, g: number) => {
-  const x = new Date(iso + "T00:00:00Z");
-  x.setUTCDate(x.getUTCDate() + g);
-  return x.toISOString().slice(0, 10);
-};
 
 /** Date relative calcolate al momento della lettura: una vista su "ieri" resta sempre giusta. */
 export function intervallo(f: Filtro, oggi: string): { da?: string; aEscluso?: string } | null {

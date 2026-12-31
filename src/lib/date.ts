@@ -18,3 +18,20 @@ export function limitiMese(mese: string) {
 export const dataLunga = (iso: string) =>
   new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
     .format(new Date(iso + "T00:00:00Z"));
+
+/** Data e ora italiane di un momento salvato dal database. */
+export const dataOra = (iso: string) =>
+  new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })
+    .format(new Date(iso));
+
+export const spostaGiorni = (iso: string, g: number) => {
+  const x = new Date(iso + "T00:00:00Z");
+  x.setUTCDate(x.getUTCDate() + g);
+  return x.toISOString().slice(0, 10);
+};
+
+/** "2026-12" -> "dicembre 2026" */
+export const nomeMese = (mese: string) =>
+  new Intl.DateTimeFormat("it-IT", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(mese + "-01T00:00:00Z"));
+
+export const mesePrima = (mese: string) => spostaGiorni(`${mese}-01`, -1).slice(0, 7);

@@ -33,7 +33,7 @@ Operatori per tipo: ${Object.entries(OP_PER_TIPO).map(([k, o]) => `${k}: ${o.joi
 Valori di "periodo": ${Object.keys(PERIODI).join(", ")}. "mese" vuole AAAA-MM. "da_oltre_giorni" e "ultimi_giorni" vogliono un numero.
 Date AAAA-MM-GG, numeri con il punto. "presente" e "vuoto" hanno val vuoto. Colonna "*" con "contiene" cerca in tutti i testi.
 Regole: in chiusure un ammanco ha differenza negativa (ammanco oltre 10 = differenza minore -10).
-Una ricarica o vendita valida ha tipo uguale VENDITA ed esito diverso KO. Un reso aperto ha stato diverso CHIUSO.
+Una ricarica o vendita valida ha tipo uguale VENDITA ed esito diverso KO. Le ricariche hanno anche categoria uguale RICARICA. Un reso aperto ha in_corso uguale true.
 Per classifiche e totali usa gruppi (massimo 2) e misura; con "conta" la col è vuota. Per un elenco misura è null.
 I segnaposto come DATO0 vanno ricopiati identici in val.
 Se la domanda non si può esprimere così, metti capita=false.`;

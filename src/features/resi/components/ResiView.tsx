@@ -1,91 +1,115 @@
 "use client";
 
-import { Fragment, useCallback, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useDeferredValue, useOptimistic, useState } from "react";
+import { Drawer } from "@/components/ui/Drawer";
 import { dataLunga } from "@/lib/date";
-import { eliminaReso } from "../actions";
-import { COLONNE_RESI, type Reso } from "../columns";
+import { useAzione } from "@/lib/useAzione";
+import { cambiaStato, eliminaReso } from "../actions";
+import type { Reso } from "../columns";
 import { filtraResi } from "../filtro";
 import type { OpzioniResi } from "../queries";
+import { IN_CORSO, rapido, STATI, type Stato } from "../stati";
 import { ResiForm } from "./ResiForm";
+import { ResoDettaglio } from "./ResoDettaglio";
 
-const colonne = COLONNE_RESI.filter((c) => c.chiave !== "data");
+type Pannello = { tipo: "nuovo" } | { tipo: "dettaglio" | "modifica"; id: string };
+const PASSO = 100;
 
-export function ResiView({ righe, opzioni, oggi, mese, giorno, admin }:
-  { righe: Reso[]; opzioni: OpzioniResi; oggi: string; mese: string; giorno: string; admin: boolean }) {
-  const [cerca, setCerca] = useState("");
-  const [operatore, setOperatore] = useState("");
-  const [inModifica, setInModifica] = useState<Reso | null>(null);
-  const [errore, setErrore] = useState<string | null>(null);
-  const fatto = useCallback(() => setInModifica(null), []);
+export function ResiView({ righe, opzioni, oggi, mese, giorniFermo, admin }: {
+  righe: Reso[]; opzioni: OpzioniResi; oggi: string; mese: string | null; giorniFermo: number; admin: boolean;
+}) {
+  const router = useRouter();
+  const { inCorso, errore, esegui } = useAzione();
+  const [viste, ottimista] = useOptimistic(righe, (attuali: Reso[], a: { id: string; stato: Stato | null }) =>
+    a.stato === null ? attuali.filter((r) => r.id !== a.id)
+      : attuali.map((r) => (r.id === a.id ? { ...r, stato: a.stato as Stato, in_corso: IN_CORSO.includes(a.stato as Stato) } : r)));
+  const [filtro, setFiltro] = useState({ cerca: "", operatore: "", stato: "", fermi: false });
+  const [pannello, setPannello] = useState<Pannello | null>(null);
+  const [quante, setQuante] = useState(PASSO);
+  const cerca = useDeferredValue(filtro.cerca);
+  const chiudi = useCallback(() => setPannello(null), []);
 
-  const visibili = filtraResi(righe, cerca, operatore);
-  const operatori = [...new Set(righe.map((r) => r.operatore).filter(Boolean))].sort();
-  const giorni = [...new Set(visibili.map((r) => r.data))];
+  const visibili = filtraResi(viste, { ...filtro, cerca }, giorniFermo);
+  const operatori = [...new Set(viste.map((r) => r.operatore).filter((o): o is string => Boolean(o)))].sort();
+  const fermi = viste.filter((r) => r.in_corso && r.giacenza > giorniFermo).length;
+  const scelto = pannello && "id" in pannello ? viste.find((r) => r.id === pannello.id) : undefined;
 
-  async function elimina(r: Reso) {
-    if (!confirm(`Eliminare la riga del cliente ${r.cod_clt}? Non si può annullare.`)) return;
-    setErrore(await eliminaReso(r.id));
+  const passa = (r: Reso, a: Stato, motivo: string) =>
+    esegui(() => cambiaStato(r.id, r.stato, a, motivo), () => ottimista({ id: r.id, stato: a }));
+  function elimina(r: Reso) {
+    if (!confirm(`Eliminare il reso del cliente ${r.cod_clt}? Resta solo nel registro modifiche.`)) return;
+    chiudi();
+    esegui(() => eliminaReso(r.id), () => ottimista({ id: r.id, stato: null }));
   }
 
   return (
-    <div className="space-y-4">
-      <ResiForm key={inModifica?.id ?? "nuovo"} opzioni={opzioni} oggi={oggi} riga={inModifica} fatto={fatto} />
-
+    <div className="space-y-4 pb-24">
       <div className="flex flex-wrap items-end gap-3">
-        {/* mese e giorno ricaricano la pagina: non sono dati personali */}
-        <form method="get" className="flex flex-wrap items-end gap-3">
-          <label><span className="etichetta">Mese</span><input className="campo" type="month" name="mese" defaultValue={mese} /></label>
-          <label><span className="etichetta">Solo il giorno</span><input className="campo" type="date" name="giorno" defaultValue={giorno} /></label>
-          <button className="bottone-chiaro">Mostra</button>
-          {giorno && <a className="bottone-chiaro" href={`/resi?mese=${mese}`}>Tutto il mese</a>}
-        </form>
-        <label><span className="etichetta">Operatore</span>
-          <select className="campo" value={operatore} onChange={(e) => setOperatore(e.target.value)}>
+        <button className={mese ? "bottone-chiaro" : "bottone"} aria-pressed={!mese} onClick={() => router.push("/resi")}>In corso</button>
+        <label><span className="etichetta">Mese</span>
+          <input className="campo" type="month" value={mese ?? ""} onChange={(e) => e.target.value && router.push(`/resi?mese=${e.target.value}`)} /></label>
+        {fermi > 0 && <button className={filtro.fermi ? "bottone" : "bottone-chiaro"} aria-pressed={filtro.fermi}
+          onClick={() => setFiltro({ ...filtro, fermi: !filtro.fermi })}>Fermi da oltre {giorniFermo} giorni: {fermi}</button>}
+        <label><span className="etichetta">Stato</span>
+          <select className="campo" value={filtro.stato} onChange={(e) => setFiltro({ ...filtro, stato: e.target.value })}>
             <option value="">Tutti</option>
-            {operatori.map((o) => <option key={o}>{o}</option>)}
+            {Object.entries(STATI).map(([k, s]) => <option key={k} value={k}>{s.testo}</option>)}
+          </select></label>
+        <label><span className="etichetta">Operatore</span>
+          <select className="campo" value={filtro.operatore} onChange={(e) => setFiltro({ ...filtro, operatore: e.target.value })}>
+            <option value="">Tutti</option>{operatori.map((o) => <option key={o}>{o}</option>)}
           </select></label>
         <label className="min-w-48 flex-1"><span className="etichetta">Cerca</span>
-          <input className="campo" type="search" placeholder="Codice cliente, codice fiscale, motivo"
-            value={cerca} onChange={(e) => setCerca(e.target.value)} /></label>
+          <input className="campo" type="search" placeholder="Cliente, codice, seriale" value={filtro.cerca}
+            onChange={(e) => setFiltro({ ...filtro, cerca: e.target.value })} /></label>
         <form method="post" action="/resi/export" className="flex gap-2">
-          {Object.entries({ mese, giorno, cerca, operatore }).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-          <button className="bottone-chiaro" name="formato" value="xlsx">Esporta Excel</button>
-          <button className="bottone-chiaro" name="formato" value="csv">Esporta CSV</button>
+          {Object.entries({ mese: mese ?? "", cerca: filtro.cerca, operatore: filtro.operatore, stato: filtro.stato, fermi: filtro.fermi ? "1" : "" })
+            .map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+          <button className="bottone-chiaro" name="formato" value="xlsx">Excel</button>
+          <button className="bottone-chiaro" name="formato" value="csv">CSV</button>
         </form>
       </div>
 
       {errore && <p role="alert" className="text-errore">{errore}</p>}
-      <p className="text-sm">{visibili.length} {visibili.length === 1 ? "operazione" : "operazioni"}</p>
+      <p role="status" className="text-sm">{visibili.length} {visibili.length === 1 ? "reso" : "resi"}{inCorso ? ", salvataggio in corso" : ""}</p>
 
-      {visibili.length === 0 ? (
-        <p className="bg-white p-6">Nessuna operazione con questi filtri. Cambia mese o inseriscine una dal modulo.</p>
-      ) : (
-        <div className="max-h-[70dvh] overflow-auto border border-linea bg-white">
-          <table className="w-full whitespace-nowrap text-left text-sm">
-            <thead className="sticky top-0 bg-giallo">
-              <tr>{colonne.map((c) => <th key={c.chiave} className="px-3 py-3">{c.titolo}</th>)}<th className="px-3">Azioni</th></tr>
-            </thead>
-            <tbody>
-              {giorni.map((g) => (
-                <Fragment key={g}>
-                  <tr className="bg-inchiostro text-white">
-                    <th colSpan={colonne.length + 1} className="px-3 py-2">{dataLunga(g)}</th>
-                  </tr>
-                  {visibili.filter((r) => r.data === g).map((r) => (
-                    <tr key={r.id} className="border-b border-linea even:bg-fondo">
-                      {colonne.map((c) => <td key={c.chiave} className="px-3 py-1">{r[c.chiave]}</td>)}
-                      <td className="px-2 py-1">
-                        <button className="min-h-12 px-3 font-semibold text-azione"
-                          onClick={() => { setInModifica(r); window.scrollTo({ top: 0 }); }}>Modifica</button>
-                        {admin && <button className="min-h-12 px-3 font-semibold text-errore" onClick={() => elimina(r)}>Elimina</button>}
-                      </td>
-                    </tr>
-                  ))}
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {visibili.length === 0 ? <p className="bg-white p-6">Nessun reso con questi filtri.</p> : (
+        <ul className="divide-y divide-linea border border-linea bg-white">
+          {visibili.slice(0, quante).map((r) => {
+            const a = rapido(r.stato);
+            return (
+              <li key={r.id} className="flex items-center gap-3 px-3">
+                <button className="min-h-16 min-w-0 flex-1 py-2 text-left" onClick={() => setPannello({ tipo: "dettaglio", id: r.id })}>
+                  <span className="block truncate font-bold">{r.cod_clt}{r.cliente && `, ${r.cliente}`}</span>
+                  <span className="block truncate text-sm">{[dataLunga(r.data), r.motivo, r.lavorazione, r.tech_apparato, r.seriale].filter(Boolean).join(", ")}</span>
+                </button>
+                {r.in_corso && r.giacenza > giorniFermo && <strong className="text-errore">{r.giacenza} g</strong>}
+                <span className={`rounded px-2 py-1 text-sm font-semibold ${STATI[r.stato].classe}`}>{STATI[r.stato].testo}</span>
+                {a && <button className="hidden min-h-12 w-36 rounded-md border border-linea px-2 font-semibold text-azione sm:block"
+                  onClick={() => passa(r, a, "")}>{a === "CHIUSO" ? "Chiudi" : "Prendi in carico"}</button>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {quante < visibili.length && <button className="bottone-chiaro w-full" onClick={() => setQuante(quante + PASSO)}>Mostra altri resi</button>}
+
+      <div className="fixed inset-x-0 bottom-0 border-t border-linea bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:left-56 print:hidden">
+        <button className="bottone min-h-14 w-full text-lg" onClick={() => setPannello({ tipo: "nuovo" })}>Nuovo reso</button>
+      </div>
+
+      {pannello?.tipo === "nuovo" && (
+        <Drawer titolo="Nuovo reso" chiudi={chiudi}><ResiForm opzioni={opzioni} oggi={oggi} riga={null} fatto={chiudi} /></Drawer>
+      )}
+      {scelto && pannello?.tipo === "modifica" && (
+        <Drawer titolo={`Modifica ${scelto.cod_clt}`} chiudi={chiudi}><ResiForm opzioni={opzioni} oggi={oggi} riga={scelto} fatto={chiudi} /></Drawer>
+      )}
+      {scelto && pannello?.tipo === "dettaglio" && (
+        <Drawer titolo={`Cliente ${scelto.cod_clt}`} chiudi={chiudi}>
+          <ResoDettaglio key={scelto.stato} riga={scelto} admin={admin} cambia={(a, m) => { if (!mese && !IN_CORSO.includes(a)) chiudi(); passa(scelto, a, m); }}
+            modifica={() => setPannello({ tipo: "modifica", id: scelto.id })} elimina={() => elimina(scelto)} />
+        </Drawer>
       )}
     </div>
   );

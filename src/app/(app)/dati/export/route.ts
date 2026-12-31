@@ -1,6 +1,7 @@
 import { requireStaff } from "@/lib/auth";
 import { oggi } from "@/lib/date";
-import { toCsv, toXlsx, type Colonna } from "@/lib/export";
+import type { Colonna } from "@/lib/export";
+import { rispostaFile } from "@/lib/file";
 import { validaPiano } from "@/features/dati/catalogo";
 import { esegui, type Riga } from "@/features/dati/esegui";
 
@@ -25,13 +26,5 @@ export async function POST(request: Request) {
       return typeof v === "boolean" ? (v ? "Sì" : "No") : String(v);
     },
   }));
-  const xlsx = form.get("formato") === "xlsx";
-  const corpo = xlsx ? await toXlsx("Dati", colonne, r.righe) : toCsv(colonne, r.righe);
-  return new Response(corpo as BodyInit, {
-    headers: {
-      "Content-Type": xlsx ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${piano.fonte}-${oggi()}.${xlsx ? "xlsx" : "csv"}"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return rispostaFile(supabase, piano.fonte, `${piano.fonte}-${oggi()}`, colonne, r.righe, String(form.get("formato")));
 }
