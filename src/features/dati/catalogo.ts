@@ -99,4 +99,115 @@ const ha = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 
 /** Unico ingresso per piani che arrivano da AI, browser o viste salvate.
  *  Se una parte non è ammessa si rifiuta tutto: meglio nessun risultato che uno sbagliato. */
-export function validaPiano(v: unknown, ruolo: Ruol
+export function validaPiano(v: unknown, ruolo: Ruolo): Piano | null {
+  if (!oggetto(v) || typeof v.fonte !== "string" || !ha(CATALOGO, v.fonte)) return null;
+  const nome = v.fonte as NomeFonte;
+  const fonte = fonteDi(nome);
+  if (fonte.soloAdmin && ruolo !== "admin") return null;
+  const esiste = (c: unknown): c is string => typeof c === "string" && ha(fonte.colonne, c);
+
+  if (!Array.isArray(v.filtri) || v.filtri.length > 12) return null;
+  const filtri: Filtro[] = [];
+  for (const f of v.filtri) {
+    if (!oggetto(f)) return null;
+    const pulito = validaFiltro(fonte, f);
+    if (!pulito) return null;
+    filtri.push(pulito);
+  }
+
+  const gruppi = Array.isArray(v.gruppi) ? v.gruppi : [];
+  if (gruppi.length > 2 || !gruppi.every(esiste) || new Set(gruppi).size !== gruppi.length) return null;
+
+  let misura: Piano["misura"] = null;
+  if (oggetto(v.misura)) {
+    const { fn, col } = v.misura;
+    if (fn === "conta") misura = { fn, col: "" };
+    else if ((fn === "somma" || fn === "media") && esiste(col) && fonte.colonne[col].tipo === "numero") misura = { fn, col };
+    else return null;
+  } else if (gruppi.length) misura = { fn: "conta", col: "" };
+
+  let ordina: Piano["ordina"] = null;
+  if (oggetto(v.ordina)) {
+    if (!misura && !esiste(v.ordina.col)) return null;
+    ordina = { col: misura ? "" : String(v.ordina.col), giu: v.ordina.giu !== false };
+  }
+
+  const colonne = Array.isArray(v.colonne) ? v.colonne : [];
+  if (!colonne.every(esiste)) return null;
+  const limite = Math.min(200, Math.max(1, Math.trunc(Number(v.limite)) || 100));
+  return { fonte: nome, filtri, gruppi, misura, ordina, limite, colonne };
+}
+
+function validaFiltro(fonte: Fonte, f: Record<string, unknown>): Filtro | null {
+  const { col, op } = f;
+  if (typeof col !== "string" || typeof op !== "string" || !ha(OPERATORI, op)) return null;
+  const o = op as Op;
+  let val = String(f.val ?? "").trim().slice(0, 100);
+
+  if (col === "*") return o === "contiene" && val ? { col, op: o, val } : null;
+  if (!ha(fonte.colonne, col)) return null;
+  const c = fonte.colonne[col];
+  if (!OP_PER_TIPO[c.tipo].includes(o)) return null;
+  if (o === "presente" || o === "vuoto") return { col, op: o, val: "" };
+
+  if (o === "periodo") return ha(PERIODI, val) ? { col, op: o, val } : null;
+  if (o === "mese") return meseValido(val) ? { col, op: o, val } : null;
+  if (o === "da_oltre_giorni" || o === "ultimi_giorni") return /^\d{1,4}$/.test(val) ? { col, op: o, val } : null;
+  if (c.tipo === "data") return giornoValido(val) ? { col, op: o, val } : null;
+  if (c.tipo === "numero") {
+    val = val.replace(",", ".");
+    return /^-?\d{1,9}(\.\d{1,2})?$/.test(val) ? { col, op: o, val } : null;
+  }
+  if (c.tipo === "si_no") return val === "true" || val === "false" ? { col, op: o, val } : null;
+  if (c.valori && o !== "contiene") {
+    val = val.toUpperCase().replace(/ /g, "_");
+    return c.valori.includes(val) ? { col, op: o, val } : null;
+  }
+  return val ? { col, op: o, val } : null;
+}
+
+const spostaGiorni = (iso: string, g: number) => {
+  const x = new Date(iso + "T00:00:00Z");
+  x.setUTCDate(x.getUTCDate() + g);
+  return x.toISOString().slice(0, 10);
+};
+
+/** Date relative calcolate al momento della lettura: una vista su "ieri" resta sempre giusta. */
+export function intervallo(f: Filtro, oggi: string): { da?: string; aEscluso?: string } | null {
+  const domani = spostaGiorni(oggi, 1);
+  const mese = (m: string) => { const l = limitiMese(m); return { da: l.inizio, aEscluso: l.fineEsclusa }; };
+  if (f.op === "mese") return mese(f.val);
+  if (f.op === "da_oltre_giorni") return { aEscluso: spostaGiorni(oggi, -Number(f.val)) };
+  if (f.op === "ultimi_giorni") return { da: spostaGiorni(oggi, 1 - Number(f.val)), aEscluso: domani };
+  if (f.op !== "periodo") return null;
+  switch (f.val) {
+    case "oggi": return { da: oggi, aEscluso: domani };
+    case "ieri": return { da: spostaGiorni(oggi, -1), aEscluso: oggi };
+    case "settimana": {
+      const lunedi = spostaGiorni(oggi, -((new Date(oggi + "T00:00:00Z").getUTCDay() + 6) % 7));
+      return { da: lunedi, aEscluso: spostaGiorni(lunedi, 7) };
+    }
+    case "mese": return mese(oggi.slice(0, 7));
+    case "mese_scorso": return mese(spostaGiorni(oggi.slice(0, 7) + "-01", -1).slice(0, 7));
+    default: return { da: oggi.slice(0, 4) + "-01-01", aEscluso: `${Number(oggi.slice(0, 4)) + 1}-01-01` };
+  }
+}
+
+export function descriviFiltro(fonte: NomeFonte, f: Filtro): string {
+  if (f.col === "*") return `Testo: ${f.val}`;
+  const c = fonteDi(fonte).colonne[f.col];
+  if (c.tipo === "si_no") return `${c.titolo}: ${f.val === "true" ? "sì" : "no"}`;
+  if (f.op === "periodo") return `${c.titolo}: ${PERIODI[f.val]}`;
+  if (f.op === "da_oltre_giorni") return `${c.titolo}: da più di ${f.val} giorni`;
+  if (f.op === "ultimi_giorni") return `${c.titolo}: ultimi ${f.val} giorni`;
+  const val = c.tipo === "numero" ? f.val.replace(".", ",") : f.val.replace(/_/g, " ");
+  return `${c.titolo} ${OPERATORI[f.op]} ${val}`.trim();
+}
+
+export function descriviMisura(p: Piano): string {
+  if (!p.misura) return "Elenco";
+  const col = p.misura.col ? fonteDi(p.fonte).colonne[p.misura.col].titolo.toLowerCase() : "";
+  const cosa = p.misura.fn === "conta" ? "Numero" : p.misura.fn === "somma" ? `Somma ${col}` : `Media ${col}`;
+  return p.gruppi.length
+    ? `${cosa} per ${p.gruppi.map((g) => fonteDi(p.fonte).colonne[g].titolo.toLowerCase()).join(" e ")}` : cosa;
+}
