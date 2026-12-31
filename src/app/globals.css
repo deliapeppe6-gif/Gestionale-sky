@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-inchiostro: #14213d;
+  --color-fondo: #f2f4f7;
+  --color-linea: #d3d9e3;
+  --color-azione: #1c58b8;
+  --color-giallo: #ffd43b;
+  --color-errore: #b42318;
+  --color-ok: #17704a;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body { @apply bg-fondo text-inchiostro antialiased; font-variant-numeric: tabular-nums; }
+
+/* bersagli touch >= 48px e testo 16px (niente zoom automatico su iPad) */
+@layer components {
+  .campo { @apply min-h-12 w-full rounded-md border border-linea bg-white px-3 text-base; }
+  .etichetta { @apply mb-1 block text-sm font-semibold; }
+  .bottone { @apply inline-flex min-h-12 items-center justify-center rounded-md bg-azione px-5 font-semibold text-white disabled:opacity-60; }
+  .bottone-chiaro { @apply inline-flex min-h-12 items-center justify-center rounded-md border border-linea bg-white px-4 font-semibold; }
+}
+
+:focus-visible { outline: 3px solid var(--color-azione); outline-offset: 2px; }
