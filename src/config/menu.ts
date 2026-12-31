@@ -4,6 +4,7 @@ export type Ruolo = "admin" | "staff";
  *  `colore` richiama l'intestazione del vecchio foglio della sezione. */
 export const MENU: { href: string; titolo: string; colore: string; soloAdmin?: boolean }[] = [
   { href: "/", titolo: "Dashboard", colore: "#94a3b8" },
+  { href: "/dati", titolo: "Chiedi ai dati", colore: "#c084fc" },
   { href: "/resi", titolo: "Resi / SOST", colore: "#ffd43b" },
   { href: "/cassa", titolo: "Chiusure cassa", colore: "#e2e8f0" },
   { href: "/diario", titolo: "Vendite e ricariche", colore: "#5b8def" },
