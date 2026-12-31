@@ -185,19 +185,26 @@ export async function rispondiConAI(domanda: string, storia: { ruolo: "utente" |
   const mascherata = m.testo(domanda, await nomiNoti(c.db, domanda));
   const messaggi: { role: "user" | "assistant"; content: unknown }[] = [...storia.map((x) => ({ role: x.ruolo === "utente" ? "user" as const : "assistant" as const, content: x.testo })), { role: "user", content: mascherata }];
   const system = [{ type: "text", text: istruzioni(c, negozio), cache_control: { type: "ephemeral" } }];
-  const finito = AbortSignal.timeout(110_000);
+  const scadenza = AbortSignal.timeout(110_000);
   let entrata = 0, uscita = 0, risposta = "";
 
   for (let giro = 0; giro < 10; giro++) {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST", signal: finito, cache: "no-store", headers: { "content-type": "application/json", "x-api-key": chiave, "anthropic-version": "2023-06-01" },
+      method: "POST", signal: scadenza, cache: "no-store", headers: { "content-type": "application/json", "x-api-key": chiave, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({ model: process.env.AI_MODEL_ASSISTENTE || "claude-sonnet-5-6", max_tokens: 8000, system, tools: STRUMENTI, output_config: { effort: c.config.livello }, messages: messaggi }),
     });
     if (!r.ok) {
-      const tipo = await r.json().then((x) => x?.error?.type as string | undefined, () => undefined);
-      console.error("Assistente", r.status, tipo); // mai il contenuto nei log
-      c.manda({ t: "errore", testo: r.status === 401 ? "La chiave AI non è valida: un admin deve controllarla su Vercel." : r.status === 429 || r.status === 529 ? "Il servizio AI è occupato. Riprova fra un minuto."
-        : r.status === 400 && tipo === "billing_error" || r.status === 402 ? "Il credito del servizio AI è finito." : "Il servizio AI non ha risposto. Riprova." });
+      const errore = await r.json().then((x) => x?.error as { type?: string; message?: string } | undefined, () => undefined);
+      console.error("Assistente", r.status, errore?.type); // mai il contenuto nei log
+      const finito = r.status === 402 || errore?.type === "billing_error" || /credit balance/i.test(errore?.message ?? "");
+      const motivo = r.status === 401 ? "La chiave AI non è valida: un admin deve controllarla su Vercel." : finito ? "Il credito AI è a zero: un admin può ricaricarlo nella Claude Console."
+        : r.status === 429 || r.status === 529 ? "Il servizio AI è occupato in questo momento." : "Il servizio AI non ha risposto.";
+      if (giro === 0) { // niente ancora mostrato: si risponde lo stesso, senza AI
+        c.manda({ t: "testo", testo: `${motivo} Intanto ti rispondo con le regole interne.` });
+        await rispondiSenzaAI(domanda, c);
+        return;
+      }
+      c.manda({ t: "errore", testo: `${motivo} Riprova più tardi.` });
       break;
     }
     const corpo = await r.json() as { content: Blocco[]; stop_reason: string; usage?: Record<string, number> };
