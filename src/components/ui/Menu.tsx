@@ -16,6 +16,11 @@ export function Menu({ voci, punto, chiudi }: { voci: VoceAzione[]; punto: Punto
     const r = ref.current?.getBoundingClientRect();
     if (r) setPosto({ left: Math.max(8, Math.min(punto.x, innerWidth - r.width - 8)), top: Math.max(8, Math.min(punto.y, innerHeight - r.height - 8)) });
   }, [punto]);
+  useEffect(() => { // Esc funziona anche se il menu è stato aperto con il dito e il fuoco è altrove
+    const esci = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); chiudi(); } };
+    document.addEventListener("keydown", esci, true);
+    return () => document.removeEventListener("keydown", esci, true);
+  }, [chiudi]);
   useEffect(() => {
     const prima = document.activeElement;
     ref.current?.querySelector("button")?.focus({ preventScroll: true });
@@ -25,7 +30,6 @@ export function Menu({ voci, punto, chiudi }: { voci: VoceAzione[]; punto: Punto
     <div className="fixed inset-0 z-60" onPointerDown={() => { premuto.current = true; }} onClick={(e) => { e.stopPropagation(); if (premuto.current) chiudi(); }} onContextMenu={(e) => { e.preventDefault(); if (premuto.current) chiudi(); }}>
       <div ref={ref} role="menu" className="cresce absolute min-w-56 overflow-hidden rounded-xl border border-linea bg-carta py-1 shadow-xl shadow-notte/25" style={posto ?? { visibility: "hidden" }}
         onKeyDown={(e) => {
-          if (e.key === "Escape") { e.stopPropagation(); chiudi(); }
           if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
           e.preventDefault();
           const tutti = [...(ref.current?.querySelectorAll("button") ?? [])];
