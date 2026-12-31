@@ -14,7 +14,7 @@ export function mostra(v: Cella | undefined, col: Col): string {
 export function Tabella({ risultato }: { risultato: Risultato }) {
   const { colonne, righe } = risultato;
   return (
-    <div className="max-h-[70dvh] overflow-auto overscroll-contain border border-linea bg-white">
+    <div className="max-h-[70dvh] overflow-auto overscroll-contain rounded-2xl bg-white">
       <table className="w-full whitespace-nowrap text-left text-sm">
         <thead className="sticky top-0 bg-inchiostro text-white">
           <tr>{colonne.map((c) => (

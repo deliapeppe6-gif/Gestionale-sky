@@ -21,7 +21,7 @@ export async function VisteFissate({ db, utente }:
         {schede.map(({ v, r }) => {
           const colonne = r ? (v.piano.misura ? r.colonne : r.colonne.slice(0, 3)) : [];
           return (
-            <Link key={v.id} href={`/dati?vista=${v.id}`} className="block border border-linea bg-white p-4">
+            <Link key={v.id} href={`/dati?vista=${v.id}`} className="block pannello p-4">
               <span className="flex items-baseline justify-between gap-3 font-bold">
                 {v.nome}{r && !v.piano.misura && <span className="text-2xl">{r.totale}</span>}
               </span>

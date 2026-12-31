@@ -2,7 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useOptimistic, useState, useTransition } from "react";
+import { avvisa } from "@/components/ui/Avvisi";
 import { Drawer } from "@/components/ui/Drawer";
+import { Icona } from "@/components/ui/Icona";
+import { Numero } from "@/components/ui/Numero";
 import { dataLunga } from "@/lib/date";
 import { eliminaChiusura, salvaChiusura } from "../actions";
 import { differenza, euro, SEMAFORO, stato, totale, type Chiusura } from "../model";
@@ -53,7 +56,7 @@ export function CassaView({ righe, mese, oggi, tolleranza, fondoProposto, oggiFa
         // si riapre con quello che era stato scritto
         setErrore(e);
         setAperta({ bozza, nuova, tentativo: tentativo + 1 });
-      }
+      } else avvisa("Chiusura salvata");
     });
   }
 
@@ -71,12 +74,12 @@ export function CassaView({ righe, mese, oggi, tolleranza, fondoProposto, oggiFa
 
   return (
     <div className="space-y-4 pb-24">
-      <div className={`flex flex-wrap items-center justify-between gap-3 p-4 ${fatta ? "bg-white" : "bg-giallo"}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 ${fatta ? "bg-white" : "bg-giallo"}`}>
         <p className="font-bold">{fatta ? "Chiusura di oggi inserita" : "Manca la chiusura di oggi"}</p>
         {rigaDiOggi && <button className="bottone-chiaro" onClick={() => apri(rigaDiOggi)}>Apri</button>}
       </div>
 
-      <dl className="grid grid-cols-2 gap-px bg-linea lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-linea lg:grid-cols-4">
         {([
           ["Totale mese", somma(totale)], ["Contanti", somma((r) => r.contante)], ["POS", somma((r) => r.pos)],
           ["Findo / Rate", somma((r) => r.findo_rate)], ["Uscite", somma((r) => r.uscite)],
@@ -84,7 +87,7 @@ export function CassaView({ righe, mese, oggi, tolleranza, fondoProposto, oggiFa
           ["Corrispettivi", somma((r) => r.incassato_22 + r.esente_iva)],
         ] as const).map(([k, v]) => (
           <div key={k} className="bg-white p-3">
-            <dt className="text-sm">{k}</dt><dd className="text-xl font-bold">{euro(v)}</dd>
+            <dt className="text-sm">{k}</dt><dd className="text-xl font-bold"><Numero valore={v} tipo="euro" /></dd>
           </div>
         ))}
       </dl>
@@ -104,9 +107,9 @@ export function CassaView({ righe, mese, oggi, tolleranza, fondoProposto, oggiFa
       <p role="status" className="h-5 text-sm">{inCorso ? "Aggiornamento in corso" : ""}</p>
 
       {visibili.length === 0 ? (
-        <p className="bg-white p-6">Nessuna chiusura con questi filtri.</p>
+        <p className="pannello p-6">Nessuna chiusura con questi filtri.</p>
       ) : (
-        <ul className="divide-y divide-linea border border-linea bg-white">
+        <ul className="divide-y divide-linea pannello">
           {visibili.map((r) => {
             const diff = differenza(r);
             const s = SEMAFORO[stato(diff, tolleranza)];
@@ -117,7 +120,7 @@ export function CassaView({ righe, mese, oggi, tolleranza, fondoProposto, oggiFa
                   <span className="block text-sm">Contanti {euro(r.contante)}, POS {euro(r.pos)}</span>
                   {r.note && <span className="block max-w-md truncate text-sm">{r.note}</span>}
                 </button>
-                <span className={`rounded px-2 py-1 text-sm font-semibold ${s.classe}`}>
+                <span className={`rounded-full px-3 py-1 text-sm font-semibold ${s.classe}`}>
                   {s.testo}{diff ? ` ${euro(diff)}` : ""}
                 </span>
                 <strong className="w-28 text-right text-lg">{euro(totale(r))}</strong>
@@ -128,9 +131,9 @@ export function CassaView({ righe, mese, oggi, tolleranza, fondoProposto, oggiFa
         </ul>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-linea bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:left-56">
-        <button className="bottone min-h-14 w-full text-lg" onClick={() => apri(fatta && rigaDiOggi ? rigaDiOggi : null)}>
-          {rigaDiOggi ? "Modifica la chiusura di oggi" : "Nuova chiusura"}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex justify-end p-4 md:bottom-0 md:p-6 print:hidden">
+        <button className="bottone pointer-events-auto min-h-16 rounded-full px-7 text-lg ring-4 ring-white" onClick={() => apri(fatta && rigaDiOggi ? rigaDiOggi : null)}>
+          <Icona nome="cassa" />{rigaDiOggi ? "Modifica la chiusura di oggi" : "Nuova chiusura"}
         </button>
       </div>
 

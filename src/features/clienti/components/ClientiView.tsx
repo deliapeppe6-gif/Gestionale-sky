@@ -62,8 +62,8 @@ export function ClientiView({ primi, admin }: { primi: Risultato; admin: boolean
         { valore: "aziende", testo: "Con P. IVA" }, { valore: "piva", testo: "Solo P. IVA" }, { valore: "doppi", testo: "Possibili doppi" }]} />
       {errore && <p role="alert" className="text-errore">{errore}</p>}
       <p role="status" className="text-sm">{r.totale} clienti</p>
-      {r.righe.length === 0 ? <p className="bg-white p-6">Nessun cliente trovato. Le schede nascono da sole quando registri un reso.</p> : (
-        <ul className="divide-y divide-linea border border-linea bg-white">
+      {r.righe.length === 0 ? <p className="pannello p-6">Nessun cliente trovato. Le schede nascono da sole quando registri un reso.</p> : (
+        <ul className="divide-y divide-linea pannello">
           {r.righe.map((c) => (
             <li key={String(c.id)}>
               <button className="flex min-h-16 w-full items-center gap-3 px-3 text-left" onClick={() => void apri(String(c.id))}>
@@ -71,7 +71,7 @@ export function ClientiView({ primi, admin }: { primi: Risultato; admin: boolean
                   <span className="block truncate font-bold">{c.nome || "Nome da completare"}{c.cod_clt && `, ${c.cod_clt}`}</span>
                   <span className="block truncate text-sm">{[c.cod_fiscale, c.partita_iva && `P. IVA ${c.partita_iva}`, c.telefono].filter(Boolean).join(", ")}</span>
                 </span>
-                {c.duplicato && <span className="rounded bg-giallo px-2 py-1 text-sm font-semibold">Doppio?</span>}
+                {c.duplicato && <span className="rounded-full bg-giallo px-3 py-1 text-sm font-semibold">Doppio?</span>}
                 <span className="text-sm">{String(c.resi)} resi, {String(c.vendite)} vendite</span>
               </button>
             </li>

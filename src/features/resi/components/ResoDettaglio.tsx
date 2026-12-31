@@ -29,10 +29,10 @@ export function ResoDettaglio({ riga, admin, cambia, modifica, elimina }: {
 
   return (
     <div className="space-y-5">
-      <p><span className={`rounded px-3 py-2 font-semibold ${STATI[riga.stato].classe}`}>{STATI[riga.stato].testo}</span></p>
+      <p><span className={`rounded-full px-4 py-2 font-semibold ${STATI[riga.stato].classe}`}>{STATI[riga.stato].testo}</span></p>
 
       {d !== null && d !== "errore" && d.doppioni.length > 0 && (
-        <p role="alert" className="bg-giallo p-3">
+        <p role="alert" className="rounded-2xl bg-giallo p-3">
           Possibile cliente doppio: stessi dati di {d.doppioni.map((x) => [x.cod_clt, x.nome].filter(Boolean).join(" ")).join(", ")}.
           Un admin può unire le schede da Clienti.
         </p>
@@ -55,7 +55,7 @@ export function ResoDettaglio({ riga, admin, cambia, modifica, elimina }: {
         )}
       </section>
 
-      <dl className="divide-y divide-linea bg-white">
+      <dl className="pannello divide-y divide-linea">
         {campi.filter(([, v]) => v).map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 px-3 py-2"><dt>{k}</dt><dd className="text-right font-semibold">{v}</dd></div>
         ))}
@@ -80,7 +80,7 @@ export function ResoDettaglio({ riga, admin, cambia, modifica, elimina }: {
       {d !== null && d !== "errore" && d.altri.length > 0 && (
         <section>
           <h3 className="mb-2 font-bold">Altri resi dello stesso cliente</h3>
-          <ul className="divide-y divide-linea bg-white">
+          <ul className="pannello divide-y divide-linea">
             {d.altri.map((a) => <li key={a.id} className="px-3 py-2">{dataLunga(a.data)}, {a.motivo}, {STATI[a.stato]?.testo}</li>)}
           </ul>
         </section>

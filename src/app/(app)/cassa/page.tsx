@@ -1,3 +1,4 @@
+import { Titolo } from "@/components/ui/Sezione";
 import { requireStaff } from "@/lib/auth";
 import { meseCorrente, meseValido, oggi } from "@/lib/date";
 import { CassaView } from "@/features/cassa/components/CassaView";
@@ -12,7 +13,7 @@ export default async function Cassa({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Chiusure cassa</h1>
+      <Titolo testo="Chiusure cassa" />
       <CassaView key={mese} righe={righe} mese={mese} oggi={giorno} admin={utente.ruolo === "admin"} {...contesto} />
     </>
   );

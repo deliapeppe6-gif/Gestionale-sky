@@ -8,7 +8,7 @@ import type { Soglia, Voce } from "../model";
 export function CopiaGara({ mese, da, soglie, voci }: { mese: string; da: string; soglie: Soglia[]; voci: Voce[] }) {
   const { inCorso, errore, esegui } = useAzione();
   return (
-    <section className="space-y-3 bg-white p-4">
+    <section className="pannello space-y-3 p-4">
       <h2 className="text-lg font-bold">La gara di {nomeMese(mese)} non c&apos;è ancora</h2>
       <p>Puoi crearla copiando {nomeMese(da)}: obiettivi, {soglie.length} soglie ({soglie.map((s) => s.punti_min).join(", ")}) e {voci.length} voci.
         Quantità e raddoppi non vengono copiati. Dopo potrai cambiare punteggi e soglie.</p>

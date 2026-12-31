@@ -1,3 +1,4 @@
+import { Titolo } from "@/components/ui/Sezione";
 import { SceltaMese } from "@/components/ui/SceltaMese";
 import { TurniView } from "@/features/turni/components/TurniView";
 import { giorniGriglia, type Codice, type Persona, type Turno } from "@/features/turni/model";
@@ -21,8 +22,7 @@ export default async function Turni({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold">Turni di {nomeMese(mese)}</h1><SceltaMese percorso="/turni" mese={mese} /></div>
+      <Titolo testo={`Turni di ${nomeMese(mese)}`}><SceltaMese percorso="/turni" mese={mese} /></Titolo>
       <TurniView key={mese} giorni={giorni} mese={mese} oggi={oggi()} persone={persone.data as Persona[]} turni={turni.data as Turno[]}
         codici={codici.data.map((c) => ({ ...c, ore: Number(c.ore) })) as Codice[]} minimo={Number(minimo.data?.valore ?? 1)}
         pubblicato={Boolean(stato.data?.pubblicato)} bloccato={Boolean(stato.data?.bloccato)} admin={utente.ruolo === "admin"} io={utente.id} />

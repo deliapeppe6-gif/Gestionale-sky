@@ -19,20 +19,20 @@ export function ClienteScheda({ scheda, admin, fatto }: { scheda: Scheda | null;
   return (
     <div className="space-y-5">
       {scheda && scheda.doppioni.length > 0 && (
-        <section className="space-y-2 bg-giallo p-3">
+        <section className="space-y-2 rounded-2xl bg-giallo p-3">
           <h3 className="font-bold">Possibili schede doppie</h3>
           {scheda.doppioni.map((d) => (
             <div key={d.id} className="flex flex-wrap items-center gap-3">
               <p className="flex-1">{[d.cod_clt, d.nome, d.cod_fiscale ?? d.partita_iva, d.telefono].filter(Boolean).join(", ")}</p>
               {admin && <button className="bottone-chiaro" disabled={inCorso} onClick={() =>
                 confirm("Unire le due schede? Resi e vendite passano a questa scheda, l'altra viene eliminata. Non si può annullare.") &&
-                esegui(() => unisciClienti(c.id, d.id), undefined, fatto)}>Unisci a questa</button>}
+                esegui(() => unisciClienti(c.id, d.id), undefined, fatto, "Schede unite")}>Unisci a questa</button>}
             </div>
           ))}
           {!admin && <p className="text-sm">Se sono la stessa persona, chiedi a un admin di unirle.</p>}
         </section>
       )}
-      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); esegui(() => salvaCliente(c, !scheda), undefined, fatto); }}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); esegui(() => salvaCliente(c, !scheda), undefined, fatto, "Cliente salvato"); }}>
         <div className="grid grid-cols-2 gap-3">
           {campo("cod_clt", "Codice cliente", { inputMode: "numeric", maxLength: 12 })}
           {campo("nome", "Nome o ragione sociale", { maxLength: 120 })}
@@ -49,11 +49,11 @@ export function ClienteScheda({ scheda, admin, fatto }: { scheda: Scheda | null;
       {scheda && (
         <>
           <section><h3 className="mb-2 font-bold">Resi: {scheda.resi.length}</h3>
-            <ul className="divide-y divide-linea bg-white">
+            <ul className="pannello divide-y divide-linea">
               {scheda.resi.map((r) => <li key={r.id} className="px-3 py-2">{dataLunga(r.data)}, {r.motivo}, {STATI[r.stato]?.testo ?? r.stato}</li>)}
             </ul></section>
           <section><h3 className="mb-2 font-bold">Vendite: {scheda.vendite.length}</h3>
-            <ul className="divide-y divide-linea bg-white">
+            <ul className="pannello divide-y divide-linea">
               {scheda.vendite.map((v) => <li key={v.id} className="px-3 py-2">{dataLunga(v.data)}, {v.categoria.toLowerCase()}, {euro(v.importo)}{v.esito && `, ${v.esito}`}</li>)}
             </ul>
             <p className="mt-1 text-sm">Le vendite si collegano da sole quando il cellulare è lo stesso della scheda.</p></section>

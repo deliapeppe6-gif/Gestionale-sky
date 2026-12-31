@@ -1,3 +1,4 @@
+import { Titolo } from "@/components/ui/Sezione";
 import { SceltaMese } from "@/components/ui/SceltaMese";
 import { opzioniDiario } from "@/features/diario/queries";
 import { CopiaGara } from "@/features/gare/components/CopiaGara";
@@ -17,13 +18,10 @@ export default async function Gare({ searchParams }: { searchParams: Promise<{ m
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold">Gara di {nomeMese(mese)}</h1>
-        <SceltaMese percorso="/gare" mese={mese} />
-      </div>
+      <Titolo testo={`Gara di ${nomeMese(mese)}`}><SceltaMese percorso="/gare" mese={mese} /></Titolo>
       {dati ? <GareView key={`${mese}|${giorno}`} dati={dati} operatori={opzioni.operatori} giornoIniziale={giorno} ultimoGiorno={ultimo} admin={utente.ruolo === "admin"} />
         : precedente && utente.ruolo === "admin" ? <CopiaGara mese={mese} da={precedente.gara.mese.slice(0, 7)} soglie={precedente.soglie} voci={precedente.voci} />
-          : <p className="bg-white p-6">La gara di questo mese non è ancora configurata. Se ne occupa un admin.</p>}
+          : <p className="pannello p-6">La gara di questo mese non è ancora configurata. Se ne occupa un admin.</p>}
     </div>
   );
 }

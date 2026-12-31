@@ -39,8 +39,8 @@ export function ListinoView({ voci, admin }: { voci: VoceListino[]; admin: boole
         <button className="bottone-chiaro" onClick={() => setPannello("importa")}>Importa CSV</button>
         <button className={archiviate ? "bottone" : "bottone-chiaro"} aria-pressed={archiviate} onClick={() => setArchiviate(!archiviate)}>Archiviate</button></div>}
       {errore && <p role="alert" className="text-errore">{errore}</p>}
-      {visibili.length === 0 ? <p className="bg-white p-6">Nessuna voce trovata.</p> : (
-        <ul className="divide-y divide-linea border border-linea bg-white">{visibili.map((v) => (
+      {visibili.length === 0 ? <p className="pannello p-6">Nessuna voce trovata.</p> : (
+        <ul className="divide-y divide-linea pannello">{visibili.map((v) => (
           <li key={v.id} className="flex items-center gap-3 px-3 py-2">
             <span className="min-w-0 flex-1"><strong className="select-text">{v.codice}</strong>
               <span className="block text-sm">{[v.descrizione, v.vincoli].filter(Boolean).join(", ")}</span></span>
@@ -65,7 +65,7 @@ function FormVoce({ iniziale, categorie, fatto }: { iniziale: VoceListino; categ
   function salva(attivo: boolean) {
     const n = importo.trim() ? leggiImporto(importo) : null;
     if (importo.trim() && n === null) return setErrore("Scrivi l'importo come 12,50.");
-    esegui(() => salvaVoceListino({ ...v, importo: n, attivo }, nuova), undefined, fatto);
+    esegui(() => salvaVoceListino({ ...v, importo: n, attivo }, nuova), undefined, fatto, "Voce salvata");
   }
   const campo = (k: "categoria" | "codice" | "descrizione" | "vincoli", titolo: string, extra: object = {}) => (
     <label className="block"><span className="etichetta">{titolo}</span><input className="campo" value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} {...extra} /></label>);
@@ -91,7 +91,7 @@ function Importa({ voci, fatto }: { voci: VoceListino[]; fatto: () => void }) {
   const buone = (esame ?? []).filter((e) => e.dati && (e.esito === "nuova" || e.esito === "cambia"));
   const gruppo = (q: Esame["esito"], titolo: string) => {
     const x = (esame ?? []).filter((e) => e.esito === q);
-    return x.length > 0 && <details open={q === "scarto" || q === "cambia"} className="bg-white p-3"><summary className="min-h-10 cursor-pointer font-bold">{titolo}: {x.length}</summary>
+    return x.length > 0 && <details open={q === "scarto" || q === "cambia"} className="pannello p-3"><summary className="min-h-10 cursor-pointer font-bold">{titolo}: {x.length}</summary>
       <ul className="text-sm">{x.slice(0, 100).map((e) => <li key={e.riga}>Riga {e.riga}: {e.dettaglio}</li>)}</ul></details>;
   };
   return (
@@ -107,7 +107,7 @@ function Importa({ voci, fatto }: { voci: VoceListino[]; fatto: () => void }) {
       }} />
       {errore && <p role="alert" className="text-errore">{errore}</p>}
       {esame && <>{gruppo("scarto", "Righe scartate")}{gruppo("cambia", "Voci che cambiano")}{gruppo("nuova", "Voci nuove")}{gruppo("uguale", "Già uguali")}
-        <button className="bottone w-full" disabled={inCorso || !buone.length} onClick={() => esegui(() => importaListino(buone.map((b) => b.dati as Dati)), undefined, fatto)}>
+        <button className="bottone w-full" disabled={inCorso || !buone.length} onClick={() => esegui(() => importaListino(buone.map((b) => b.dati as Dati)), undefined, fatto, "Listino aggiornato")}>
           {buone.length ? `Importa ${buone.length} voci` : "Niente da importare"}</button></>}
     </div>
   );

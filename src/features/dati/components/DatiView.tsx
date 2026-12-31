@@ -86,7 +86,7 @@ export function DatiView({ viste, admin, iniziale }: { viste: Vista[]; admin: bo
       {viste.length > 0 && (
         <section aria-label="Viste salvate">
           <h2 className="mb-2 font-bold">Viste salvate</h2>
-          <ul className="divide-y divide-linea border border-linea bg-white">
+          <ul className="divide-y divide-linea pannello">
             {viste.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center gap-x-2 px-3">
                 <button className="min-h-12 flex-1 text-left font-semibold" onClick={() => { setDomanda(v.nome); void applica(v.piano); }}>
@@ -128,7 +128,7 @@ export function DatiView({ viste, admin, iniziale }: { viste: Vista[]; admin: bo
         </div>
       )}
 
-      {avviso && <p role="status" className="bg-giallo p-3">{avviso}</p>}
+      {avviso && <p role="status" className="rounded-2xl bg-giallo p-3">{avviso}</p>}
       {errore && <p role="alert" className="text-errore">{errore}</p>}
 
       {inCorso && !risultato && <div className="h-64 bg-white motion-safe:animate-pulse" aria-hidden />}
@@ -146,9 +146,9 @@ export function DatiView({ viste, admin, iniziale }: { viste: Vista[]; admin: bo
               <button className="bottone-chiaro" name="formato" value="csv">CSV</button>
             </form>
           </div>
-          {risultato.parziale && <p className="bg-giallo p-3">Troppe righe: il calcolo usa solo le prime 20.000. Restringi il periodo.</p>}
+          {risultato.parziale && <p className="rounded-2xl bg-giallo p-3">Troppe righe: il calcolo usa solo le prime 20.000. Restringi il periodo.</p>}
           {risultato.righe.length ? <Tabella risultato={risultato} />
-            : <p className="bg-white p-6">Nessun risultato. Togli un filtro per allargare la ricerca.</p>}
+            : <p className="pannello p-6">Nessun risultato. Togli un filtro per allargare la ricerca.</p>}
           {!piano.misura && risultato.righe.length > 0 && risultato.righe.length < risultato.totale &&
             <button className="bottone-chiaro w-full" disabled={inCorso} onClick={() => void altre()}>Mostra altre righe</button>}
         </section>

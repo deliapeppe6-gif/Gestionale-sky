@@ -67,21 +67,23 @@ export function VenditaForm({ iniziale, opzioni, testoSalva, salva }: {
       if ("errore" in letto) setErrore(letto.errore);
       else salva(letto.valori, b);
     }}>
+      <div className="flex flex-wrap gap-x-8 gap-y-4">
       <Chip titolo="Operatore" valore={b.operatore} scegli={(x) => imposta("operatore", x)}
         voci={con(opzioni.operatori, b.operatore).map((x) => ({ valore: x, testo: x }))} />
 
       <Chip titolo="Categoria" valore={b.categoria} scegli={(x) => imposta("categoria", x)}
         voci={con(opzioni.categorie, b.categoria).map((x) => ({ valore: x, testo: x.charAt(0) + x.slice(1).toLowerCase() }))} />
+      </div>
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
         <Chip titolo="Importo" valore={b.importo} scegli={(x) => imposta("importo", x)}
           voci={opzioni.tagli.map((n) => ({ valore: scrivi(n), testo: `${scrivi(n)} €` }))} />
-        <label className="w-32"><span className="etichetta">Altro importo</span>
+        <label className="-ml-5 w-32"><span className="etichetta">Altro importo</span>
           <input className="campo text-right text-xl" inputMode="decimal" autoComplete="off" placeholder="0"
             value={b.importo} onChange={(e) => imposta("importo", e.target.value)} /></label>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
         <Chip<Metodo> titolo="Pagamento" valore={b.metodo} scegli={(x) => imposta("metodo", x)}
           voci={[{ valore: "CONTANTI", testo: "Contanti" }, { valore: "POS", testo: "POS" },
             { valore: "DIVISO", testo: "Diviso" }, { valore: "SATISPAY", testo: "Satispay" }, { valore: "BONIFICO", testo: "Bonifico" }, { valore: "NESSUNO", testo: "Non incassata" }]} />

@@ -24,7 +24,7 @@ export function ConfigGara({ gara, soglie, voci, fatto }: { gara: Gara; soglie: 
   const cambia = (id: number, x: Partial<Voce>) => setVv((a) => a.map((v) => (v.id === id ? { ...v, ...x } : v)));
 
   return (
-    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); esegui(() => salvaConfigurazione(g, ss, vv), undefined, fatto); }}>
+    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); esegui(() => salvaConfigurazione(g, ss, vv), undefined, fatto, "Gara aggiornata"); }}>
       <fieldset className="grid grid-cols-2 gap-3">
         <legend className="mb-2 font-bold">Obiettivi e proiezione</legend>
         <Campo titolo="Obiettivo punti" valore={g.target_punti} cambia={(n) => setG({ ...g, target_punti: n ?? NaN })} />
@@ -50,7 +50,7 @@ export function ConfigGara({ gara, soglie, voci, fatto }: { gara: Gara; soglie: 
 
       <fieldset>
         <legend className="mb-2 font-bold">Voci e punteggi</legend>
-        <ul className="divide-y divide-linea bg-white">
+        <ul className="pannello divide-y divide-linea">
           {vv.map((v) => (
             <li key={v.id} className="grid grid-cols-[1fr_6rem] items-end gap-3 p-3">
               <label className="block"><span className="etichetta">{v.area} {v.segmento}</span>

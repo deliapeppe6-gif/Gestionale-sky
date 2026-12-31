@@ -32,16 +32,16 @@ export function ImpostazioniView({ io, utenti, opzioni, parametri, codici, contr
       {scheda === "voci" && <Voci opzioni={opzioni} />}
       {scheda === "parametri" && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <section className="bg-white p-4"><h2 className="mb-2 font-bold">Regole del negozio</h2>
+          <section className="pannello p-4"><h2 className="mb-2 font-bold">Regole del negozio</h2>
             {parametri.map((p) => <Numero key={p.chiave} titolo={p.descrizione} valore={p.valore} salva={(n) => salvaParametro(p.chiave, n)} />)}</section>
-          <section className="bg-white p-4"><h2 className="mb-2 font-bold">Ore per codice turno</h2>
+          <section className="pannello p-4"><h2 className="mb-2 font-bold">Ore per codice turno</h2>
             {codici.map((c) => <Numero key={c.codice} titolo={`${c.codice} ${c.nome}`} valore={c.ore} salva={(n) => salvaOreCodice(c.codice, n)} />)}</section>
         </div>
       )}
       {scheda === "sicurezza" && (
         <section className="space-y-4">
-          <ul className="divide-y divide-linea bg-white">{controlli.map((c) => (
-            <li key={c.nome} className="flex gap-3 p-3"><span className={`h-fit rounded px-2 py-1 text-sm font-semibold ${c.ok ? "bg-ok text-white" : "bg-giallo"}`}>{c.ok ? "A posto" : "Controlla"}</span>
+          <ul className="pannello divide-y divide-linea">{controlli.map((c) => (
+            <li key={c.nome} className="flex gap-3 p-3"><span className={`h-fit rounded-full px-3 py-1 text-sm font-semibold ${c.ok ? "bg-ok text-white" : "bg-giallo"}`}>{c.ok ? "A posto" : "Controlla"}</span>
               <span><strong className="block">{c.nome}</strong><span className="text-sm">{c.dettaglio}</span></span></li>
           ))}</ul>
           <div className="flex flex-wrap gap-2">
@@ -58,11 +58,11 @@ function RigaUtente({ u, mio }: { u: Utente; mio: boolean }) {
   const [nome, setNome] = useState(u.nome);
   const { inCorso, errore, esegui } = useAzione();
   return (
-    <div className="space-y-2 bg-white p-3">
+    <div className="pannello space-y-2 p-3">
       <div className="flex flex-wrap items-center gap-3">
         <input className="campo min-w-40 flex-1" aria-label="Nome" maxLength={60} disabled={mio} value={nome} onChange={(e) => setNome(e.target.value)} />
-        <span className={`rounded px-2 py-1 text-sm font-semibold ${u.ruolo === "admin" ? "bg-inchiostro text-white" : "bg-linea"}`}>{u.ruolo}</span>
-        <span className={`rounded px-2 py-1 text-sm font-semibold ${u.attivo ? "bg-ok text-white" : "bg-giallo"}`}>{u.attivo ? "attivo" : "sospeso"}</span>
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${u.ruolo === "admin" ? "bg-inchiostro text-white" : "bg-linea"}`}>{u.ruolo}</span>
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${u.attivo ? "bg-ok text-white" : "bg-giallo"}`}>{u.attivo ? "attivo" : "sospeso"}</span>
         {mio ? <span className="text-sm">Sei tu</span> : <>
           {nome !== u.nome && <button className="bottone" disabled={inCorso} onClick={() => esegui(() => salvaUtente(u.id, nome, u.ruolo, u.attivo))}>Salva nome</button>}
           <button className="bottone-chiaro" disabled={inCorso} onClick={() => confirm(u.ruolo === "admin" ? `Togliere i poteri di admin a ${u.nome}?` : `Dare a ${u.nome} pieno controllo come admin?`) &&
@@ -87,7 +87,7 @@ function Voci({ opzioni }: { opzioni: Opzione[] }) {
         <input className="campo" aria-label="Nuova voce" placeholder="Nuova voce" required maxLength={60} value={testo} onChange={(e) => setTesto(e.target.value)} />
         <button className="bottone" disabled={inCorso}>Aggiungi</button></form>
       {errore && <p role="alert" className="text-errore">{errore}</p>}
-      <ul className="divide-y divide-linea bg-white">{mie.map((o) => (
+      <ul className="pannello divide-y divide-linea">{mie.map((o) => (
         <li key={o.id} className="flex flex-wrap items-center gap-3 px-3 py-1"><span className={`flex-1 ${o.attivo ? "" : "line-through"}`}>{o.valore}</span>
           {lista === "tag" && (["escludi_cassa", "escludi_saldo"] as const).map((k) => (
             <label key={k} className="flex min-h-12 items-center gap-2"><input type="checkbox" className="size-6" checked={o[k]} disabled={inCorso} onChange={() => esegui(() => salvaOpzione({ ...o, [k]: !o[k] }))} />

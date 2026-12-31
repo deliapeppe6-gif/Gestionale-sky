@@ -1,3 +1,4 @@
+import { Titolo } from "@/components/ui/Sezione";
 import { requireStaff } from "@/lib/auth";
 import { meseValido, oggi } from "@/lib/date";
 import { elencoResi, giorniFermo, opzioniResi } from "@/features/resi/queries";
@@ -11,7 +12,7 @@ export default async function Resi({ searchParams }: { searchParams: Promise<{ m
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Resi / SOST</h1>
+      <Titolo testo="Resi / SOST" />
       <ResiView key={mese ?? ""} righe={righe} opzioni={opzioni} oggi={oggi()} mese={mese} giorniFermo={fermo} admin={utente.ruolo === "admin"} />
     </>
   );

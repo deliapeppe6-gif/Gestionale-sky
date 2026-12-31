@@ -1,3 +1,4 @@
+import { Titolo } from "@/components/ui/Sezione";
 import { requireStaff } from "@/lib/auth";
 import { meseCorrente, meseValido, oggi } from "@/lib/date";
 import { DiarioView } from "@/features/diario/components/DiarioView";
@@ -14,7 +15,7 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Vendite e ricariche</h1>
+      <Titolo testo="Vendite e ricariche" />
       <DiarioView key={`${mese}|${giorno}`} righe={righe} opzioni={opzioni} mese={mese} oggi={giorno} io={utente.nome}
         saldoPrecedente={saldo} admin={utente.ruolo === "admin"} />
     </>

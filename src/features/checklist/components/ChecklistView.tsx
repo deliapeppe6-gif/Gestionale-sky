@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState } from "react";
+import { Anello } from "@/components/ui/Anello";
 import { Chip } from "@/components/ui/Chip";
 import { Drawer } from "@/components/ui/Drawer";
 import { dataLunga, dataOra } from "@/lib/date";
@@ -42,15 +43,15 @@ export function ChecklistView({ giorno, oggi, limite, voci, spunte, scadenze, pe
             const mie = attive.filter((v) => v.tipo === tipo);
             const n = mie.filter((v) => fatte.some((s) => s.voce_id === v.id)).length;
             return (
-              <div key={tipo} className="bg-white">
-                <h2 className={`flex justify-between p-3 font-bold ${mie.length > 0 && n === mie.length ? "bg-ok text-white" : "bg-inchiostro text-white"}`}><span>{titolo}</span><span>{n} su {mie.length}</span></h2>
+              <div key={tipo} className="pannello">
+                <h2 className="flex items-center justify-between gap-3 p-4 text-xl font-bold">{titolo}<Anello fatto={n} su={mie.length} /></h2>
                 {mie.length === 0 && <p className="p-3">Nessuna voce.</p>}
                 <ul className="divide-y divide-linea">{mie.map((v) => {
                   const s = fatte.find((x) => x.voce_id === v.id);
                   return (
-                    <li key={v.id}><label className="flex min-h-14 items-center gap-3 px-3 py-2">
+                    <li key={v.id}><label className="flex min-h-14 items-center gap-3 px-4 py-2 active:bg-fondo">
                       <input type="checkbox" className="size-7" checked={Boolean(s)} onChange={() => esegui(() => spunta(v.id, giorno, !s), () => segna({ id: v.id, fatta: !s }))} />
-                      <span>{v.titolo}{s && <span className="block text-sm">{s.autore}, {dataOra(s.fatto_il)}</span>}</span></label></li>
+                      <span className={s ? "text-inchiostro/60" : "font-semibold"}>{v.titolo}{s && <span className="block text-sm">{s.autore}, {dataOra(s.fatto_il)}</span>}</span></label></li>
                   );
                 })}</ul>
               </div>
@@ -64,20 +65,20 @@ export function ChecklistView({ giorno, oggi, limite, voci, spunte, scadenze, pe
           <h2 className="text-xl font-bold">Scadenze</h2><button className="bottone" onClick={() => setAperta("nuova")}>Nuova scadenza</button></div>
         <Chip<Filtro> titolo="Mostra" valore={filtro} scegli={setFiltro} voci={[{ valore: "aperte", testo: "Da fare" }, { valore: "scadute", testo: `Scadute ${conta("scadute")}` },
           { valore: "vicine", testo: `In arrivo ${conta("vicine")}` }, { valore: "fatte", testo: "Completate" }]} />
-        {visibili.length === 0 ? <p className="bg-white p-6">Nessuna scadenza qui.</p> : (
-          <ul className="divide-y divide-linea border border-linea bg-white">{visibili.map((s) => {
+        {visibili.length === 0 ? <p className="pannello p-6">Nessuna scadenza qui.</p> : (
+          <ul className="divide-y divide-linea pannello">{visibili.map((s) => {
             const st = situazione(s, oggi, limite);
             return (
               <li key={s.id} className="flex items-center gap-3 px-3">
                 <input type="checkbox" className="size-7" aria-label={`Completa ${s.titolo}`} checked={Boolean(s.fatto_il)}
-                  onChange={() => esegui(() => completa(s.id, !s.fatto_il), () => segnaScadenza({ id: s.id, fatta: !s.fatto_il }))} />
+                  onChange={() => esegui(() => completa(s.id, !s.fatto_il), () => segnaScadenza({ id: s.id, fatta: !s.fatto_il }), undefined, s.fatto_il ? undefined : "Scadenza completata")} />
                 <button className="min-h-16 min-w-0 flex-1 py-2 text-left" onClick={() => setAperta(s)}>
                   <span className="block font-semibold">{s.titolo}</span>
                   <span className="block text-sm">{[minuscolo(s.categoria), s.scadenza && dataLunga(s.scadenza), s.ricorrenza && `si ripete, ${s.ricorrenza.toLowerCase()}`,
                     persone.find((p) => p.id === s.assegnato_a)?.nome].filter(Boolean).join(", ")}</span></button>
-                {s.priorita === "ALTA" && !s.fatto_il && <span className="rounded bg-errore px-2 py-1 text-sm font-semibold text-white">Alta</span>}
-                {st === "scadute" && <span className="rounded bg-errore px-2 py-1 text-sm font-semibold text-white">Scaduta</span>}
-                {st === "vicine" && <span className="rounded bg-giallo px-2 py-1 text-sm font-semibold">In arrivo</span>}
+                {s.priorita === "ALTA" && !s.fatto_il && <span className="rounded-full bg-errore px-3 py-1 text-sm font-semibold text-white">Alta</span>}
+                {st === "scadute" && <span className="rounded-full bg-errore px-3 py-1 text-sm font-semibold text-white">Scaduta</span>}
+                {st === "vicine" && <span className="rounded-full bg-giallo px-3 py-1 text-sm font-semibold">In arrivo</span>}
               </li>
             );
           })}</ul>
@@ -98,7 +99,7 @@ function FormScadenza({ iniziale, persone, admin, fatto }: { iniziale: Scadenza 
     assegnato_a: null, ricorrenza: null, note: null, link: null, updated_at: "" });
   const { inCorso, errore, esegui } = useAzione();
   return (
-    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); esegui(() => salvaScadenza(s, !iniziale), undefined, fatto); }}>
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); esegui(() => salvaScadenza(s, !iniziale), undefined, fatto, "Scadenza salvata"); }}>
       <label className="block"><span className="etichetta">Cosa scade</span><input className="campo" required maxLength={160} value={s.titolo} onChange={(e) => setS({ ...s, titolo: e.target.value })} /></label>
       <Chip titolo="Categoria" valore={s.categoria} scegli={(x) => setS({ ...s, categoria: x })} voci={CATEGORIE.map((c) => ({ valore: c, testo: minuscolo(c) }))} />
       <label className="block"><span className="etichetta">Data</span><input className="campo" type="date" value={s.scadenza ?? ""} onChange={(e) => setS({ ...s, scadenza: e.target.value || null })} /></label>
@@ -124,13 +125,13 @@ function Voci({ voci }: { voci: VoceCheck[] }) {
   const [titolo, setTitolo] = useState("");
   return (
     <div className="space-y-4">
-      <form className="space-y-3 bg-white p-3" onSubmit={(e) => { e.preventDefault(); esegui(() => salvaVoce({ id: null, tipo, titolo, ordine: voci.length + 1, attivo: true }), undefined, () => setTitolo("")); }}>
+      <form className="pannello space-y-3 p-3" onSubmit={(e) => { e.preventDefault(); esegui(() => salvaVoce({ id: null, tipo, titolo, ordine: voci.length + 1, attivo: true }), undefined, () => setTitolo("")); }}>
         <Chip<VoceCheck["tipo"]> titolo="Momento" valore={tipo} scegli={setTipo} voci={TIPI.map(([v, t]) => ({ valore: v, testo: t }))} />
         <label className="block"><span className="etichetta">Nuova voce</span><input className="campo" required maxLength={120} value={titolo} onChange={(e) => setTitolo(e.target.value)} /></label>
         <button className="bottone w-full" disabled={inCorso}>Aggiungi voce</button>
       </form>
       {errore && <p role="alert" className="text-errore">{errore}</p>}
-      <ul className="divide-y divide-linea bg-white">{voci.map((v) => (
+      <ul className="pannello divide-y divide-linea">{voci.map((v) => (
         <li key={v.id} className="flex items-center gap-3 px-3 py-1"><span className={`flex-1 ${v.attivo ? "" : "line-through"}`}>{v.titolo}<span className="block text-sm">{TIPI.find(([t]) => t === v.tipo)?.[1]}</span></span>
           <button className="min-h-12 px-2 font-semibold text-azione" disabled={inCorso} onClick={() => esegui(() => salvaVoce({ ...v, attivo: !v.attivo }))}>{v.attivo ? "Disattiva" : "Riattiva"}</button></li>
       ))}</ul>

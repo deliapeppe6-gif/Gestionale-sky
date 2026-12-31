@@ -3,6 +3,8 @@
 import { useOptimistic, useState } from "react";
 import { Chip } from "@/components/ui/Chip";
 import { Drawer } from "@/components/ui/Drawer";
+import { Numero } from "@/components/ui/Numero";
+import { Scala } from "@/components/ui/Scala";
 import { useAzione } from "@/lib/useAzione";
 import { consolida, salvaGiorno, salvaQuantita } from "../actions";
 import { calcola, CAMPI_GIORNO, righeGara, scatto, valore, type Gara, type Giorno, type Inserimento, type Soglia, type Voce } from "../model";
@@ -44,23 +46,18 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
 
   return (
     <div className="space-y-4">
-      {ferma && <p className="bg-giallo p-3 font-semibold">Mese consolidato: i dati sono in sola lettura.</p>}
-      <section className="space-y-3 bg-white p-4">
-        <p className="text-3xl font-bold">{num(c.totale)} punti</p>
-        <ol className="flex gap-1" aria-label="Soglie">
-          {soglie.map((s) => (
-            <li key={s.livello} className={`flex-1 rounded py-2 text-center text-sm font-semibold ${c.totale >= s.punti_min ? "bg-ok text-white" : "bg-fondo"}`}>
-              {s.livello}<span className="block text-xs font-normal">{num(s.punti_min)}</span></li>
-          ))}
-        </ol>
-        <p>{c.prossima ? `Mancano ${num(c.mancano)} punti alla soglia ${c.prossima.livello}.` : "Soglia massima raggiunta."}</p>
-        <dl className="grid grid-cols-3 gap-px bg-linea">
+      {ferma && <p className="rounded-2xl bg-giallo p-3 font-semibold">Mese consolidato: i dati sono in sola lettura.</p>}
+      <section className="pannello space-y-3 p-4">
+        <p><strong className="titolo text-5xl"><Numero valore={c.totale} /></strong> punti. {c.prossima
+          ? <>Ne mancano <strong>{num(c.mancano)}</strong> al gradino {c.prossima.livello}.</> : "Siete in cima alla scala."}</p>
+        <Scala soglie={soglie} punti={c.totale} proiezione={c.proiezionePunti} />
+        <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl bg-linea">
           {([["Punti", c.totale, gara.target_punti, c.proiezionePunti], ["SIM", c.sim, gara.target_sim, c.proiezioneSim],
             ["Bundle", c.bundle, gara.target_bundle, c.proiezioneBundle]] as const).map(([k, v, obiettivo, p]) => (
             <div key={k} className="bg-white p-3">
               <dt className="text-sm">{k}</dt>
               <dd><strong className="text-xl">{num(v)}</strong>{obiettivo > 0 && ` su ${num(obiettivo)}`}
-                {obiettivo > 0 && <span className="mt-1 block h-2 bg-fondo"><span className="block h-2 bg-azione" style={{ width: `${Math.min(100, (v / obiettivo) * 100)}%` }} /></span>}
+                {obiettivo > 0 && <span className="mt-1 block h-3 rounded-full bg-fondo"><span className="block h-3 rounded-full bg-azione transition-[width] duration-500" style={{ width: `${Math.min(100, (v / obiettivo) * 100)}%` }} /></span>}
                 <span className="mt-1 block text-sm">Proiezione {p === null ? "non disponibile" : num(p)}</span></dd>
             </div>
           ))}
@@ -91,7 +88,7 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
           {gruppi.map((nome) => (
             <section key={nome}>
               <h2 className="mb-1 font-bold">{nome}</h2>
-              <ul className="divide-y divide-linea border border-linea bg-white">
+              <ul className="divide-y divide-linea pannello">
                 {voci.filter((v) => `${v.area} ${v.segmento}` === nome).map((v) => {
                   const i = stato.ins.find((x) => x.voce_id === v.id && x.data === giorno && x.operatore === operatore);
                   return (
@@ -108,7 +105,7 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
           ))}
           <section>
             <h2 className="mb-1 font-bold">Totali del giorno, tutto il negozio</h2>
-            <ul className="divide-y divide-linea border border-linea bg-white">
+            <ul className="divide-y divide-linea pannello">
               {CAMPI_GIORNO.map(([k, titolo]) => (
                 <li key={k} className="flex items-center gap-2 px-3 py-1"><span className="flex-1">{titolo}</span>
                   <Conta nome={titolo} n={g[k]} fermo={ferma} cambia={(p) => {
@@ -127,7 +124,7 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
             <Elenco titolo="Punti per area" righe={[...c.gruppi, ...(c.extra ? [{ nome: "Extra", punti: c.extra }] : [])]} />
             <Elenco titolo="Punti per operatore" righe={c.operatori.map((o) => ({ nome: `${o.nome}, ${o.pezzi} pezzi`, punti: o.punti }))} />
           </div>
-          <div className="overflow-x-auto border border-linea bg-white">
+          <div className="overflow-x-auto pannello">
             <table className="w-full text-left text-sm">
               <thead className="bg-inchiostro text-white"><tr>{["Voce", "Gruppo", "Punti", "Pezzi", "KO", "Totale"].map((h, i) => <th key={h} className={`px-3 py-3 ${i > 1 ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
               <tbody>{righeGara(voci, stato.ins).map((r) => (
@@ -143,12 +140,12 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
 
       {scheda === "simula" && (
         <section className="space-y-3">
-          <div className="sticky top-0 bg-inchiostro p-4 text-white" role="status">
-            <p className="text-2xl font-bold">{num(c.totale + provati)} punti{provati > 0 && `, ${num(provati)} in più`}</p>
-            <p>{simulato.prossima ? `Mancherebbero ${num(simulato.mancano)} punti alla soglia ${simulato.prossima.livello}.` : "Arriveresti alla soglia massima."}</p>
+          <div className="sticky top-0 z-10 rounded-2xl bg-inchiostro p-4 text-white" role="status">
+            <p className="titolo text-4xl"><Numero valore={c.totale + provati} /> punti{provati > 0 && `, ${num(provati)} in più`}</p>
+            <p>{simulato.raggiunta && simulato.raggiunta.livello > (c.raggiunta?.livello ?? 0) && <strong className="spunta mr-2 inline-block rounded-full bg-giallo px-3 py-1 text-inchiostro">Saliresti al gradino {simulato.raggiunta.livello}</strong>}{simulato.prossima ? `Mancherebbero ${num(simulato.mancano)} punti alla soglia ${simulato.prossima.livello}.` : "Arriveresti alla soglia massima."}</p>
           </div>
           <p>Aggiungi vendite ipotetiche: non viene salvato niente. Accanto trovi quante ne servirebbero, da sole, per il prossimo scatto.</p>
-          <ul className="divide-y divide-linea border border-linea bg-white">
+          <ul className="divide-y divide-linea pannello">
             {voci.filter((v) => valore(v) > 0).map((v) => (
               <li key={v.id} className="flex items-center gap-3 px-3 py-1">
                 <span className="flex-1">{v.nome}<span className="block text-sm">{v.area} {v.segmento}, {num(valore(v))} punti</span></span>
@@ -170,9 +167,9 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
 function Conta({ nome, n, fermo, cambia }: { nome: string; n: number; fermo: boolean; cambia: (passo: number) => void }) {
   return (
     <span className="flex items-center">
-      <button className="size-12 text-2xl font-bold text-azione disabled:opacity-30" aria-label={`Togli ${nome}`} disabled={fermo || n === 0} onClick={() => cambia(-1)}>−</button>
-      <span className="w-8 text-center text-xl font-bold">{n}</span>
-      <button className="size-12 text-2xl font-bold text-azione disabled:opacity-30" aria-label={`Aggiungi ${nome}`} disabled={fermo} onClick={() => cambia(1)}>+</button>
+      <button className="premi size-12 rounded-full bg-azione/10 text-2xl font-bold text-azione disabled:opacity-30" aria-label={`Togli ${nome}`} disabled={fermo || n === 0} onClick={() => cambia(-1)}>−</button>
+      <span key={n} className="spunta w-10 text-center text-xl font-bold">{n}</span>
+      <button className="premi size-12 rounded-full bg-azione/10 text-2xl font-bold text-azione disabled:opacity-30" aria-label={`Aggiungi ${nome}`} disabled={fermo} onClick={() => cambia(1)}>+</button>
     </span>
   );
 }
@@ -180,11 +177,11 @@ function Conta({ nome, n, fermo, cambia }: { nome: string; n: number; fermo: boo
 function Elenco({ titolo, righe }: { titolo: string; righe: { nome: string; punti: number }[] }) {
   const max = Math.max(1, ...righe.map((r) => r.punti));
   return (
-    <section className="bg-white p-4"><h2 className="mb-2 font-bold">{titolo}</h2>
+    <section className="pannello p-4"><h2 className="mb-2 font-bold">{titolo}</h2>
       {righe.length === 0 && <p>Ancora nessun inserimento.</p>}
       <ul className="space-y-2">{righe.map((r) => (
         <li key={r.nome}><span className="flex justify-between"><span>{r.nome}</span><strong>{num(r.punti)}</strong></span>
-          <span className="block h-2 bg-fondo"><span className="block h-2 bg-azione" style={{ width: `${(r.punti / max) * 100}%` }} /></span></li>
+          <span className="block h-3 rounded-full bg-fondo"><span className="block h-3 rounded-full bg-azione transition-[width] duration-500" style={{ width: `${(r.punti / max) * 100}%` }} /></span></li>
       ))}</ul></section>
   );
 }

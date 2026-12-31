@@ -81,10 +81,10 @@ export function ChiusuraForm({ iniziale, nuova, tolleranza, errore, salva }: {
           <input className="campo" maxLength={300} value={b.uscite_note} onChange={(e) => imposta("uscite_note", e.target.value)} /></label>
       </fieldset>
 
-      <div role="status" className={`rounded-md p-4 ${semaforo.classe}`}>
+      <div role="status" className={`rounded-2xl p-4 transition-colors duration-300 ${semaforo.classe}`}>
         <p className="flex justify-between"><span>Attesi nel cassetto</span><strong>{euro(atteso(chiusura))}</strong></p>
         <p className="mt-1 flex justify-between text-2xl font-bold">
-          <span>{semaforo.testo}</span><span>{diff === null ? "" : euro(diff)}</span>
+          <span key={semaforo.testo} className="spunta inline-block">{semaforo.testo}</span><span>{diff === null ? "" : euro(diff)}</span>
         </p>
       </div>
 

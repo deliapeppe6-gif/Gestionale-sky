@@ -1,3 +1,4 @@
+import { Titolo } from "@/components/ui/Sezione";
 import type { Opzione } from "@/features/impostazioni/actions";
 import { ImpostazioniView, type Controllo, type Utente } from "@/features/impostazioni/components/ImpostazioniView";
 import { requireAdmin } from "@/lib/auth";
@@ -28,7 +29,7 @@ export default async function Impostazioni() {
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Impostazioni</h1>
+      <Titolo testo="Impostazioni" />
       <ImpostazioniView io={utente.id} utenti={utenti.data as Utente[]} opzioni={opzioni.data as Opzione[]} controlli={controlli}
         parametri={parametri.data.map((p) => ({ chiave: String(p.chiave), descrizione: String(p.descrizione), valore: Number(p.valore) }))}
         codici={codici.data.map((c) => ({ codice: String(c.codice), nome: String(c.nome), ore: Number(c.ore) }))} />

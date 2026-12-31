@@ -21,9 +21,9 @@ export function ChiediBar() {
       setTesto("");
       router.push("/dati");
     }}>
-      <input className="campo" type="search" aria-label="Chiedi ai dati" enterKeyHint="search" autoComplete="off" maxLength={300}
+      <input className="campo rounded-full px-5" type="search" aria-label="Chiedi ai dati" enterKeyHint="search" autoComplete="off" maxLength={300}
         placeholder="Chiedi ai dati: chi ha fatto più ricariche ieri" value={testo} onChange={(e) => setTesto(e.target.value)} />
-      <button className="bottone">Chiedi</button>
+      <button className="bottone rounded-full">Chiedi</button>
     </form>
   );
 }

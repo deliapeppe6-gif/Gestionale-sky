@@ -52,10 +52,10 @@ export function TurniView({ giorni, mese, oggi, persone, turni, codici, minimo, 
         </>}
       </div>
 
-      {!admin && !pubblicato && <p className="bg-white p-6">I turni di questo mese non sono ancora stati pubblicati.</p>}
-      {admin && bloccato && <p className="bg-giallo p-3 font-semibold">Mese bloccato: per modificarlo premi Sblocca mese.</p>}
+      {!admin && !pubblicato && <p className="pannello p-6">I turni di questo mese non sono ancora stati pubblicati.</p>}
+      {admin && bloccato && <p className="rounded-2xl bg-giallo p-3 font-semibold">Mese bloccato: per modificarlo premi Sblocca mese.</p>}
       {modificabile && (
-        <div className="bg-white p-3 print:hidden">
+        <div className="pannello p-3 print:hidden">
           <Chip titolo="Scegli il codice, poi tocca le caselle" valore={pennello} scegli={setPennello}
             voci={[...codici.map((c) => ({ valore: c.codice, testo: `${c.codice} ${c.nome}` })), { valore: "", testo: "Cancella" }]} />
         </div>
@@ -63,7 +63,7 @@ export function TurniView({ giorni, mese, oggi, persone, turni, codici, minimo, 
       {errore && <p role="alert" className="text-errore">{errore}</p>}
 
       {(admin || pubblicato) && (
-        <div className="overflow-x-auto border border-linea bg-white">
+        <div className="overflow-x-auto pannello">
           <table className="w-full border-collapse text-center text-sm">
             <thead className="bg-inchiostro text-white"><tr><th className="sticky left-0 bg-inchiostro px-3 py-2 text-left">Nome</th>
               {mostrati.map((g) => <th key={g} className={`min-w-12 px-1 py-2 ${g === oggi ? "bg-azione" : ""}`}>{breve(g)}</th>)}
@@ -86,12 +86,12 @@ export function TurniView({ giorni, mese, oggi, persone, turni, codici, minimo, 
       )}
 
       {problemi.length > 0 && (
-        <section className="bg-giallo p-4 print:hidden"><h2 className="mb-2 font-bold">Da controllare: {problemi.length}</h2>
+        <section className="rounded-2xl bg-giallo p-4 print:hidden"><h2 className="mb-2 font-bold">Da controllare: {problemi.length}</h2>
           <ul>{problemi.slice(0, 12).map((x) => <li key={x.data + x.testo}>{dataLunga(x.data)}: {x.testo}</li>)}</ul>
           {problemi.length > 12 && <p>e altri {problemi.length - 12}</p>}</section>
       )}
       {(admin || pubblicato) && (
-        <section className="bg-white p-4"><h2 className="mb-2 font-bold">Totale del mese</h2>
+        <section className="pannello p-4"><h2 className="mb-2 font-bold">Totale del mese</h2>
           <ul className="grid gap-1 sm:grid-cols-2">{persone.filter((p) => admin || p.id === io).map((p) => {
             const miei = delMese.filter((t) => t.profile_id === p.id);
             return <li key={p.id}><strong>{p.nome}</strong>: {num(ore(miei, codici))} ore, {miei.filter((t) => t.codice === "R").length} riposi, {miei.filter((t) => t.codice === "FE").length} ferie</li>;

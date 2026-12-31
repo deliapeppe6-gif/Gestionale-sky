@@ -1,3 +1,4 @@
+import { Titolo } from "@/components/ui/Sezione";
 import { ChecklistView } from "@/features/checklist/components/ChecklistView";
 import type { Scadenza, VoceCheck } from "@/features/checklist/model";
 import { requireStaff } from "@/lib/auth";
@@ -21,7 +22,7 @@ export default async function Checklist({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Checklist e scadenze</h1>
+      <Titolo testo="Checklist e scadenze" />
       <ChecklistView key={giorno} giorno={giorno} oggi={adesso} limite={spostaGiorni(adesso, Number(avviso.data?.valore ?? 7))} voci={voci.data as VoceCheck[]}
         spunte={spunte.data.map((s) => ({ voce_id: Number(s.voce_id), fatto_il: String(s.fatto_il), autore: (s.profiles as unknown as { nome: string } | null)?.nome ?? "" }))}
         scadenze={[...aperte.data, ...fatte.data] as Scadenza[]} persone={persone.data as { id: string; nome: string }[]} io={utente.nome} admin={utente.ruolo === "admin"} />

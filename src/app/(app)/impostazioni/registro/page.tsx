@@ -1,3 +1,4 @@
+import { Titolo } from "@/components/ui/Sezione";
 import Link from "next/link";
 import { PulisciRegistro } from "@/features/impostazioni/components/PulisciRegistro";
 import { requireAdmin } from "@/lib/auth";
@@ -31,7 +32,7 @@ export default async function Registro({ searchParams }: { searchParams: Promise
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Registro modifiche</h1>
+      <Titolo testo="Registro modifiche" />
       <form method="get" className="flex flex-wrap items-end gap-3">
         <label><span className="etichetta">Dal</span><input className="campo" type="date" name="da" defaultValue={da} /></label>
         <label><span className="etichetta">Al</span><input className="campo" type="date" name="a" defaultValue={a} /></label>
@@ -43,8 +44,8 @@ export default async function Registro({ searchParams }: { searchParams: Promise
           {["resi", "clienti", "diario", "chiusure", "gare", "gara_voci", "gara_inserimenti", "turni", "promemoria", "listino", "opzioni", "parametri", "profiles", "viste"].map((t) => <option key={t}>{t}</option>)}</select></label>
         <button className="bottone">Mostra</button>
       </form>
-      {voci.length === 0 ? <p className="bg-white p-6">Nessuna modifica in questo periodo.</p> : (
-        <ul className="divide-y divide-linea border border-linea bg-white">{voci.map((v) => {
+      {voci.length === 0 ? <p className="pannello p-6">Nessuna modifica in questo periodo.</p> : (
+        <ul className="divide-y divide-linea pannello">{voci.map((v) => {
           const prima = leggi(v.prima);
           const dopo = leggi(v.dopo);
           const campi = [...new Set([...Object.keys(prima), ...Object.keys(dopo)])];

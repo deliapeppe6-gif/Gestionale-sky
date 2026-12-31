@@ -1,3 +1,4 @@
+import { Titolo } from "@/components/ui/Sezione";
 import { ListinoView } from "@/features/listino/components/ListinoView";
 import type { VoceListino } from "@/features/listino/model";
 import { requireStaff } from "@/lib/auth";
@@ -14,7 +15,7 @@ export default async function Listino() {
   }
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Listino e codici</h1>
+      <Titolo testo="Listino e codici" />
       <ListinoView voci={righe} admin={utente.ruolo === "admin"} />
     </>
   );
