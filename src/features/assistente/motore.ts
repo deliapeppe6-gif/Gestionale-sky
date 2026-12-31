@@ -195,7 +195,8 @@ export async function rispondiConAI(domanda: string, storia: { ruolo: "utente" |
     });
     if (!r.ok) {
       const errore = await r.json().then((x) => x?.error as { type?: string; message?: string } | undefined, () => undefined);
-      console.error("Assistente", r.status, errore?.type); // mai il contenuto nei log
+      // il motivo tecnico del rifiuto, mai la domanda né i dati: cifre e testi fra virgolette vengono tolti
+      console.error("Assistente", r.status, errore?.type, (errore?.message ?? "").replace(/"[^"]*"|'[^']*'/g, "…").replace(/\d{5,}/g, "…").slice(0, 240));
       const finito = r.status === 402 || errore?.type === "billing_error" || /credit balance/i.test(errore?.message ?? "");
       const motivo = r.status === 401 ? "La chiave AI non è valida: un admin deve controllarla su Vercel." : finito ? "Il credito AI è a zero: un admin può ricaricarlo nella Claude Console."
         : r.status === 429 || r.status === 529 ? "Il servizio AI è occupato in questo momento." : "Il servizio AI non ha risposto.";
