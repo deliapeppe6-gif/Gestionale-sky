@@ -27,7 +27,7 @@ export function Bacheca({ righe, giorniFermo, apri, passa }: { righe: Reso[]; gi
               {ammessa(s) && <button className="bottone-chiaro mb-2" onClick={() => metti(s)}>Metti qui</button>}
               <ul className="space-y-2">
                 {mie.slice(0, 40).map((r) => (
-                  <li key={r.id} draggable onDragStart={(e) => { e.dataTransfer.setData("text/plain", r.id); e.dataTransfer.effectAllowed = "move"; setPresa(r.id); }} onDragEnd={() => { setPresa(null); setSopra(null); }}
+                  <li key={r.id} data-flip={r.id} draggable onDragStart={(e) => { e.dataTransfer.setData("text/plain", r.id); e.dataTransfer.effectAllowed = "move"; setPresa(r.id); }} onDragEnd={() => { setPresa(null); setSopra(null); }}
                     className={`cursor-grab rounded-lg border bg-fondo ${presa === r.id ? "border-azione opacity-60" : "border-linea"}`}>
                     <button className="block w-full px-3 pt-2 text-left" onClick={() => apri(r)}><strong className="font-semibold">{r.cod_clt}</strong>{r.cliente && `, ${r.cliente}`}
                       <span className="block truncate text-sm text-tenue">{[r.motivo, r.tech_apparato].filter(Boolean).join(", ")}</span></button>

@@ -1,14 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useDeferredValue, useOptimistic, useState } from "react";
+import { useCallback, useDeferredValue, useOptimistic, useRef, useState } from "react";
 import { avvisa } from "@/components/ui/Avvisi";
 import { Griglia, type ColonnaG } from "@/components/ui/Griglia";
 import { SceltaVista } from "@/components/ui/SceltaVista";
+import { Filtri } from "@/components/ui/Filtri";
+import { BottoneMenu, type VoceAzione } from "@/components/ui/Menu";
+import { Riga } from "@/components/ui/Riga";
+import { Vuoto } from "@/components/ui/Vuoto";
 import { Drawer } from "@/components/ui/Drawer";
 import { usaApp } from "@/features/preferenze/Contesto";
-import { dataLunga } from "@/lib/date";
 import { Icona } from "@/components/ui/Icona";
+import { apriDa, useScivola } from "@/lib/movimento";
 import { useAzione } from "@/lib/useAzione";
 import { cambiaStato, eliminaReso } from "../actions";
 import type { Reso } from "../columns";
@@ -33,6 +37,10 @@ export function ResiView({ righe, opzioni, oggi, mese, giorniFermo, admin, apri,
       : attuali.map((r) => (r.id === a.id ? { ...r, stato: a.stato as Stato, in_corso: IN_CORSO.includes(a.stato as Stato) } : r)));
   const [filtro, setFiltro] = useState({ cerca: "", operatore: "", stato: "", fermi: false });
   const [pannello, setPannello] = useState<Pannello | null>(nuovo ? { tipo: "nuovo" } : apri ? { tipo: "dettaglio", id: apri } : null);
+  const elenco = useRef<HTMLDivElement>(null);
+  useScivola(elenco);
+  const esporta = useRef<HTMLFormElement>(null);
+  const formato = useRef<HTMLInputElement>(null);
   const [quante, setQuante] = useState(PASSO);
   const cerca = useDeferredValue(filtro.cerca);
   const chiudi = useCallback(() => setPannello(null), []);
@@ -72,64 +80,67 @@ export function ResiView({ righe, opzioni, oggi, mese, giorniFermo, admin, apri,
     esegui(() => eliminaReso(r.id), () => ottimista({ id: r.id, stato: null }));
   }
 
+  const dettaglio = (r: Reso, da: Element | null = null) => apriDa(da, () => setPannello({ tipo: "dettaglio", id: r.id }));
+  const azioni = (r: Reso): VoceAzione[] => {
+    const a = rapido(r.stato);
+    return [...(a ? [{ testo: a === "CHIUSO" ? "Chiudi" : "Prendi", icona: "ok", fai: () => passa(r, a, "") } as VoceAzione] : [])];
+  };
+  const inPiu = (r: Reso): VoceAzione[] => [
+    ...(r.in_corso ? IN_CORSO.concat("SOSTITUITO", "RIMBORSATO", "CHIUSO").filter((x) => prossimi(r.stato).includes(x)).map((x) => ({ testo: STATI[x].testo, fai: () => passa(r, x, "") })) : []),
+    { testo: "Apri la scheda", icona: "freccia", fai: () => dettaglio(r) }, { testo: "Modifica", fai: () => setPannello({ tipo: "modifica", id: r.id }) },
+    ...(admin ? [{ testo: "Elimina", icona: "cancella", pericolo: true, fai: () => elimina(r) } as VoceAzione] : [])];
+  const attivi = [mese, filtro.stato, filtro.operatore, filtro.fermi].filter(Boolean).length;
+  const manda = (f: string) => { if (formato.current) formato.current.value = f; esporta.current?.requestSubmit(); };
+
   return (
     <div className="space-y-4 pb-24">
-      <SceltaVista viste={["elenco", "griglia", "bacheca"]} valore={pref.vistaResi} scegli={(v) => cambia({ vistaResi: v })} />
-      <div className="flex flex-wrap items-end gap-3">
-        <button className={mese ? "bottone-chiaro" : "bottone"} aria-pressed={!mese} onClick={() => router.push("/resi")}>In corso</button>
-        <label><span className="etichetta">Mese</span>
+      <Filtri cerca={filtro.cerca} scrivi={(cerca) => setFiltro({ ...filtro, cerca })} suggerimento="Cliente, codice, seriale" attivi={attivi} togli={() => { setFiltro({ cerca: "", operatore: "", stato: "", fermi: false }); if (mese) router.push("/resi"); }}
+        destra={<><SceltaVista viste={["elenco", "griglia", "bacheca"]} valore={pref.vistaResi} scegli={(v) => cambia({ vistaResi: v })} /><BottoneMenu voci={[{ testo: "Esporta in Excel", fai: () => manda("xlsx") }, { testo: "Esporta in CSV", fai: () => manda("csv") }]} /></>}>
+        <label><span className="etichetta">Mese, anche chiusi</span>
           <input className="campo" type="month" value={mese ?? ""} onChange={(e) => e.target.value && router.push(`/resi?mese=${e.target.value}`)} /></label>
-        {fermi > 0 && <button className={filtro.fermi ? "bottone" : "bottone-chiaro"} aria-pressed={filtro.fermi}
-          onClick={() => setFiltro({ ...filtro, fermi: !filtro.fermi })}>Fermi da oltre {giorniFermo} giorni: {fermi}</button>}
         <label><span className="etichetta">Stato</span>
           <select className="campo" value={filtro.stato} onChange={(e) => setFiltro({ ...filtro, stato: e.target.value })}>
-            <option value="">Tutti</option>
-            {Object.entries(STATI).map(([k, s]) => <option key={k} value={k}>{s.testo}</option>)}
-          </select></label>
+            <option value="">Tutti</option>{Object.entries(STATI).map(([k, s]) => <option key={k} value={k}>{s.testo}</option>)}</select></label>
         <label><span className="etichetta">Operatore</span>
           <select className="campo" value={filtro.operatore} onChange={(e) => setFiltro({ ...filtro, operatore: e.target.value })}>
-            <option value="">Tutti</option>{operatori.map((o) => <option key={o}>{o}</option>)}
-          </select></label>
-        <label className="min-w-48 flex-1"><span className="etichetta">Cerca</span>
-          <input className="campo" type="search" placeholder="Cliente, codice, seriale" value={filtro.cerca}
-            onChange={(e) => setFiltro({ ...filtro, cerca: e.target.value })} /></label>
-        <form method="post" action="/resi/export" className="flex gap-2">
-          {Object.entries({ mese: mese ?? "", cerca: filtro.cerca, operatore: filtro.operatore, stato: filtro.stato, fermi: filtro.fermi ? "1" : "" })
-            .map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-          <button className="bottone-chiaro" name="formato" value="xlsx">Excel</button>
-          <button className="bottone-chiaro" name="formato" value="csv">CSV</button>
-        </form>
-      </div>
+            <option value="">Tutti</option>{operatori.map((o) => <option key={o}>{o}</option>)}</select></label>
+      </Filtri>
+      <form ref={esporta} method="post" action="/resi/export" hidden>
+        {Object.entries({ mese: mese ?? "", cerca: filtro.cerca, operatore: filtro.operatore, stato: filtro.stato, fermi: filtro.fermi ? "1" : "" }).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+        <input ref={formato} type="hidden" name="formato" defaultValue="xlsx" /></form>
 
       {errore && <p role="alert" className="text-errore">{errore}</p>}
-      <p role="status" className="text-sm">{visibili.length} {visibili.length === 1 ? "reso" : "resi"}{inCorso ? ", salvataggio in corso" : ""}</p>
+      <div className="flex min-h-11 flex-wrap items-center gap-3"><p role="status" className="text-tenue">{visibili.length} {visibili.length === 1 ? "reso" : "resi"} {mese ? "nel mese" : "in corso"}{inCorso ? ", salvataggio in corso" : ""}</p>
+        {fermi > 0 && <button className={`premi min-h-11 rounded-lg px-3 font-medium ${filtro.fermi ? "bg-errore text-su" : "bg-errore/12 text-errore"}`} aria-pressed={filtro.fermi} onClick={() => setFiltro({ ...filtro, fermi: !filtro.fermi })}>{fermi} fermi da oltre {giorniFermo} giorni</button>}</div>
 
+      <div ref={elenco} className="space-y-4">
       {pref.vistaResi === "bacheca" ? <Bacheca righe={visibili} giorniFermo={giorniFermo} apri={(r) => setPannello({ tipo: "dettaglio", id: r.id })} passa={(r, a) => passa(r, a, "")} />
         : pref.vistaResi === "griglia" ? <Griglia nome="resi" righe={visibili} colonne={colonne} apri={(r) => setPannello({ tipo: "dettaglio", id: r.id })} azioni={(scelti, pulisci) => (
           <select className="campo w-auto" aria-label="Cambia stato ai resi scelti" value="" onChange={(e) => e.target.value && passaTutti(scelti, e.target.value as Stato, pulisci)}>
             <option value="">Cambia stato a tutti</option>{IN_CORSO.concat("CHIUSO").map((x) => <option key={x} value={x}>{STATI[x].testo}</option>)}</select>)} />
           : (<>
-      {visibili.length === 0 ? <p className="pannello p-6">Nessun reso con questi filtri.</p> : (
-        <ul className="divide-y divide-linea pannello">
+      {visibili.length === 0 ? (attivi || filtro.cerca ? <Vuoto icona="cerca" titolo="Nessun reso con questi filtri" /> : <Vuoto icona="resi" titolo="Nessun reso in corso" testo="Quando un cliente riporta un apparato, tocca Nuovo reso." />) : (
+        <ul className="pannello divide-y divide-linea">
           {visibili.slice(0, quante).map((r) => {
             const a = rapido(r.stato);
             return (
-              <li key={r.id} className="flex items-center gap-3 px-3">
-                <button className="min-h-16 min-w-0 flex-1 py-2 text-left" onClick={() => setPannello({ tipo: "dettaglio", id: r.id })}>
-                  <span className="block truncate font-bold">{r.cod_clt}{r.cliente && `, ${r.cliente}`}</span>
-                  <span className="block truncate text-sm">{[dataLunga(r.data), r.motivo, r.lavorazione, r.tech_apparato, r.seriale].filter(Boolean).join(", ")}</span>
+              <Riga key={r.id} id={r.id} azioni={azioni(r)} menu={inPiu(r)}>
+                <button className="min-h-16 min-w-0 flex-1 py-2 text-left" onClick={(e) => dettaglio(r, e.currentTarget.closest("li"))}>
+                  <span className="block truncate font-medium">{r.cod_clt}{r.cliente && `, ${r.cliente}`}</span>
+                  <span className="block truncate text-sm text-tenue">{[r.motivo, r.tech_apparato, r.seriale, r.lavorazione].filter(Boolean).join(", ")}</span>
                 </button>
-                {r.in_corso && r.giacenza > giorniFermo && <strong className="text-errore">{r.giacenza} g</strong>}
+                <span className={`w-16 text-right text-sm ${r.in_corso && r.giacenza > giorniFermo ? "font-semibold text-errore" : "text-tenue"}`}>{r.giacenza === 0 ? "oggi" : r.giacenza === 1 ? "1 giorno" : `${r.giacenza} giorni`}</span>
                 <span className={`rounded-md px-2 py-0.5 text-sm font-medium ${STATI[r.stato].classe}`}>{STATI[r.stato].testo}</span>
-                {a && <button className="hidden min-h-12 w-36 rounded-md border border-linea px-2 font-semibold text-azione sm:block"
-                  onClick={() => passa(r, a, "")}>{a === "CHIUSO" ? "Chiudi" : "Prendi in carico"}</button>}
-              </li>
+                {a && <button className="premi hidden min-h-11 w-36 rounded-lg border border-linea px-2 font-medium text-azione md:block" onClick={() => passa(r, a, "")}>{a === "CHIUSO" ? "Chiudi" : "Prendi in carico"}</button>}
+                <BottoneMenu solaIcona testo="Azioni sul reso" voci={inPiu(r)} />
+              </Riga>
             );
           })}
         </ul>
       )}
       {quante < visibili.length && <button className="bottone-chiaro w-full" onClick={() => setQuante(quante + PASSO)}>Mostra altri resi</button>}
       </>)}
+      </div>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 flex justify-end p-4 md:bottom-0 md:p-6 print:hidden">
         <button className="bottone pointer-events-auto min-h-13 rounded-xl px-6 text-base ring-4 ring-fondo" onClick={() => setPannello({ tipo: "nuovo" })}><Icona nome="resi" />Nuovo reso</button>

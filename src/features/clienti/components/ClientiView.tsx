@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Chip } from "@/components/ui/Chip";
+import { Vuoto } from "@/components/ui/Vuoto";
 import { Drawer } from "@/components/ui/Drawer";
 import { leggi } from "@/features/dati/actions";
 import { pianoVuoto, type Filtro, type Piano } from "@/features/dati/catalogo";
@@ -64,7 +65,7 @@ export function ClientiView({ primi, admin, apri: daAprire, nuovo }: { primi: Ri
         { valore: "aziende", testo: "Con P. IVA" }, { valore: "piva", testo: "Solo P. IVA" }, { valore: "doppi", testo: "Possibili doppi" }]} />
       {errore && <p role="alert" className="text-errore">{errore}</p>}
       <p role="status" className="text-sm">{r.totale} clienti</p>
-      {r.righe.length === 0 ? <p className="pannello p-6">Nessun cliente trovato. Le schede nascono da sole quando registri un reso.</p> : (
+      {r.righe.length === 0 ? <Vuoto icona="clienti" titolo="Nessun cliente trovato" testo="Le schede nascono da sole quando registri un reso." /> : (
         <ul className="divide-y divide-linea pannello">
           {r.righe.map((c) => (
             <li key={String(c.id)}>

@@ -8,6 +8,8 @@
 
 ## Dove si modifica
 - Voci del menu: `src/config/menu.ts`
+- Gesti sulle righe, menu, schede: `src/components/ui/{Riga,Menu,Drawer}.tsx`; movimento: `src/lib/movimento.ts`
+- Vendite senza rete: `src/features/diario/sospese.ts`
 - Colonne di una sezione: `src/features/<sezione>/columns.ts`
 - Dati interrogabili dall'assistente e da Esplora dati: `src/features/dati/catalogo.ts`
 - Frasi capite senza AI: `src/features/dati/regole.ts`

@@ -5,6 +5,7 @@ import { useOptimistic, useState } from "react";
 import { Anello } from "@/components/ui/Anello";
 import { Chip } from "@/components/ui/Chip";
 import { usaPermesso } from "@/features/preferenze/Contesto";
+import { Vuoto } from "@/components/ui/Vuoto";
 import { Drawer } from "@/components/ui/Drawer";
 import { dataLunga, dataOra } from "@/lib/date";
 import { useAzione } from "@/lib/useAzione";
@@ -67,7 +68,7 @@ export function ChecklistView({ giorno, oggi, limite, voci, spunte, scadenze, pe
           <h2 className="text-xl font-bold">Scadenze</h2>{puoScadenze && <button className="bottone" onClick={() => setAperta("nuova")}>Nuova scadenza</button>}</div>
         <Chip<Filtro> titolo="Mostra" valore={filtro} scegli={setFiltro} voci={[{ valore: "aperte", testo: "Da fare" }, { valore: "scadute", testo: `Scadute ${conta("scadute")}` },
           { valore: "vicine", testo: `In arrivo ${conta("vicine")}` }, { valore: "fatte", testo: "Completate" }]} />
-        {visibili.length === 0 ? <p className="pannello p-6">Nessuna scadenza qui.</p> : (
+        {visibili.length === 0 ? <Vuoto icona="ok" titolo={filtro === "fatte" ? "Ancora niente di completato" : "Niente in scadenza"} /> : (
           <ul className="divide-y divide-linea pannello">{visibili.map((s) => {
             const st = situazione(s, oggi, limite);
             return (
@@ -78,9 +79,9 @@ export function ChecklistView({ giorno, oggi, limite, voci, spunte, scadenze, pe
                   <span className="block font-semibold">{s.titolo}</span>
                   <span className="block text-sm">{[minuscolo(s.categoria), s.scadenza && dataLunga(s.scadenza), s.ricorrenza && `si ripete, ${s.ricorrenza.toLowerCase()}`,
                     persone.find((p) => p.id === s.assegnato_a)?.nome].filter(Boolean).join(", ")}</span></button>
-                {s.priorita === "ALTA" && !s.fatto_il && <span className="rounded-full bg-errore px-3 py-1 text-sm font-semibold text-su">Alta</span>}
-                {st === "scadute" && <span className="rounded-full bg-errore px-3 py-1 text-sm font-semibold text-su">Scaduta</span>}
-                {st === "vicine" && <span className="rounded-full bg-giallo px-3 py-1 text-sm font-semibold">In arrivo</span>}
+                {s.priorita === "ALTA" && !s.fatto_il && <span className="rounded-md bg-errore/15 px-2 py-0.5 text-sm font-medium text-errore">Alta</span>}
+                {st === "scadute" && <span className="rounded-md bg-errore px-2 py-0.5 text-sm font-medium text-su">Scaduta</span>}
+                {st === "vicine" && <span className="rounded-md bg-giallo px-2 py-0.5 text-sm font-medium">In arrivo</span>}
               </li>
             );
           })}</ul>

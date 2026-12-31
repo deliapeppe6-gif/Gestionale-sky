@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useOptimistic, useState, useTransition } from "react";
 import { avvisa } from "@/components/ui/Avvisi";
+import { Vuoto } from "@/components/ui/Vuoto";
 import { Drawer } from "@/components/ui/Drawer";
 import { usaPermesso } from "@/features/preferenze/Contesto";
 import { Icona } from "@/components/ui/Icona";
@@ -109,7 +110,7 @@ export function CassaView({ righe, mese, oggi, tolleranza, fondoProposto, oggiFa
       <p role="status" className="h-5 text-sm">{inCorso ? "Aggiornamento in corso" : ""}</p>
 
       {visibili.length === 0 ? (
-        <p className="pannello p-6">Nessuna chiusura con questi filtri.</p>
+        <Vuoto icona="cassa" titolo="Nessuna chiusura qui" testo="Cambia mese o togli i filtri. A fine giornata tocca Nuova chiusura." />
       ) : (
         <ul className="divide-y divide-linea pannello">
           {visibili.map((r) => {

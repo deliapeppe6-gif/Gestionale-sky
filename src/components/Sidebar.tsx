@@ -10,7 +10,10 @@ import { usaApp } from "@/features/preferenze/Contesto";
 
 /** Schermo largo: menu a sinistra. Schermo stretto o diviso a metà: barra in basso con le voci scelte in Impostazioni. */
 export function Sidebar({ negozio }: { negozio: string }) {
-  const attiva = voceAttiva(usePathname());
+  const percorso = usePathname();
+  // la voce toccata si accende subito, senza aspettare la pagina
+  const [verso, setVerso] = useState<{ da: string; a: string } | null>(null);
+  const attiva = voceAttiva(verso?.da === percorso ? verso.a : percorso);
   const { utente, pref } = usaApp();
   const [aperto, setAperto] = useState(false);
   const voci = MENU.filter((v) => !v.soloAdmin || utente.ruolo === "admin");
@@ -19,7 +22,7 @@ export function Sidebar({ negozio }: { negozio: string }) {
   const voce = (v: VoceMenu) => {
     const su = v.href === attiva.href;
     return (
-      <Link key={v.href} href={v.href} onClick={() => setAperto(false)} aria-current={su ? "page" : undefined} style={{ "--sez": v.tinta } as CSSProperties}
+      <Link key={v.href} href={v.href} onClick={() => { setAperto(false); setVerso({ da: percorso, a: v.href }); }} aria-current={su ? "page" : undefined} style={{ "--sez": v.tinta } as CSSProperties}
         className={`premi flex min-h-11 items-center gap-3 rounded-lg px-3 ${su ? "bg-(--sez)/15 font-semibold" : "hover:bg-fondo"}`}>
         <span className="text-(--sez)"><Icona nome={v.icona} className="size-5" /></span>{v.titolo}
       </Link>
@@ -53,7 +56,7 @@ export function Sidebar({ negozio }: { negozio: string }) {
         {pref.barra.flatMap((h) => voci.find((v) => v.href === h) ?? []).map((v) => {
           const su = v.href === attiva.href && !aperto;
           return (
-            <Link key={v.href} href={v.href} onClick={() => setAperto(false)} aria-current={su ? "page" : undefined}
+            <Link key={v.href} href={v.href} onClick={() => { setAperto(false); setVerso({ da: percorso, a: v.href }); }} aria-current={su ? "page" : undefined}
               className={`flex min-h-15 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${su ? "font-semibold text-azione" : "text-tenue"}`}><Icona nome={v.icona} />{v.breve}</Link>
           );
         })}

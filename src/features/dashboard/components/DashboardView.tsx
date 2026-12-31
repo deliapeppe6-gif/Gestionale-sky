@@ -9,6 +9,7 @@ import { Scala } from "@/components/ui/Scala";
 import { MENU } from "@/config/menu";
 import { SchedaProblema } from "@/features/assistente/components/Schede";
 import type { Problema } from "@/features/assistente/tipi";
+import { PrimiPassi } from "@/features/preferenze/PrimiPassi";
 import { usaApp, usaPermesso } from "@/features/preferenze/Contesto";
 import { WIDGET, type NomeWidget } from "@/features/preferenze/model";
 import { dataLunga } from "@/lib/date";
@@ -98,6 +99,7 @@ export function DashboardView({ r, problemi, oggi, ora, children }: {
         <div><h1 className="titolo text-2xl">{saluto}, {utente.nome}</h1><p className="text-tenue first-letter:uppercase">{dataLunga(oggi)}</p></div>
         <button className={compone ? "bottone" : "bottone-chiaro"} aria-pressed={compone} onClick={() => setCompone(!compone)}>{compone ? "Fatto" : "Personalizza"}</button>
       </header>
+      <PrimiPassi />
       <div className="grid gap-4 @3xl:grid-cols-2">
         {pref.widget.map((w, i) => (w.visibile || compone) && (
           <section key={w.id} aria-label={WIDGET[w.id]} className={`min-w-0 ${LARGHI.includes(w.id) ? "@3xl:col-span-2" : ""} ${compone ? "rounded-xl outline-2 outline-dashed outline-azione/50" : ""}`}>

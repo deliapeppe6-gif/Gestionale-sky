@@ -16,8 +16,8 @@ export function Offline() {
     return () => { window.removeEventListener("offline", via); window.removeEventListener("online", torna); };
   }, [router]);
   return assente ? (
-    <p role="alert" className="mb-4 bg-errore p-3 font-semibold text-su">
-      Connessione assente. Quello che vedi può non essere aggiornato e i salvataggi non partono.
+    <p role="alert" className="mb-4 rounded-xl bg-errore px-4 py-3 font-medium text-su">
+      Connessione assente. Puoi continuare a registrare le vendite: partono da sole quando torna la rete, se non chiudi l&apos;app. Il resto non si salva.
     </p>
   ) : null;
 }

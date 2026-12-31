@@ -4,7 +4,7 @@ import { meseCorrente, meseValido, oggi } from "@/lib/date";
 import { DiarioView } from "@/features/diario/components/DiarioView";
 import { opzioniDiario, righeDelMese, saldoPrecedente } from "@/features/diario/queries";
 
-export default async function Diario({ searchParams }: { searchParams: Promise<{ mese?: string }> }) {
+export default async function Diario({ searchParams }: { searchParams: Promise<{ mese?: string; prova?: string }> }) {
   const p = await searchParams;
   const mese = meseValido(p.mese) ? p.mese : meseCorrente();
   const giorno = oggi();
@@ -16,7 +16,7 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <Titolo testo="Vendite e ricariche" />
-      <DiarioView key={`${mese}|${giorno}`} righe={righe} opzioni={opzioni} mese={mese} oggi={giorno} io={utente.nome}
+      <DiarioView key={`${mese}|${giorno}|${p.prova}`} prova={p.prova === "1"} righe={righe} opzioni={opzioni} mese={mese} oggi={giorno} io={utente.nome}
         saldoPrecedente={saldo} admin={utente.ruolo === "admin"} />
     </>
   );

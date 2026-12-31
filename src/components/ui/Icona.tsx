@@ -1,6 +1,6 @@
 import type { NomeIcona } from "@/config/menu";
 
-const FORME: Record<NomeIcona | "altro" | "cerca" | "assistente" | "invia" | "su" | "giu" | "occhio" | "colonne" | "griglia" | "elenco" | "bacheca" | "chiudi" | "esci" | "ok" | "freccia", React.ReactNode> = {
+const FORME: Record<NomeIcona | "altro" | "cerca" | "assistente" | "invia" | "su" | "giu" | "occhio" | "colonne" | "griglia" | "elenco" | "bacheca" | "chiudi" | "puntini" | "copia" | "cancella" | "esci" | "ok" | "freccia", React.ReactNode> = {
   home: <><path d="M4 11.5 12 4.5l8 7" /><path d="M6.5 10v9.5h11V10" /><path d="M10 19.5v-5h4v5" /></>,
   dati: <><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /><path d="M8 11.5v1.5M10.5 8v5M13 10v3" /></>,
   clienti: <><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19.5c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5" /><path d="M16 5.5a3.2 3.2 0 0 1 0 6M18 14.5c2.2.7 3.5 2.3 3.5 5" /></>,
@@ -24,6 +24,9 @@ const FORME: Record<NomeIcona | "altro" | "cerca" | "assistente" | "invia" | "su
   elenco: <path d="M4 6.5h16M4 12h16M4 17.5h16" />,
   bacheca: <><rect x="3.5" y="4.5" width="4.5" height="15" rx="1.2" /><rect x="9.8" y="4.5" width="4.5" height="10" rx="1.2" /><rect x="16" y="4.5" width="4.5" height="12.5" rx="1.2" /></>,
   chiudi: <path d="m6 6 12 12M18 6 6 18" />,
+  puntini: <path d="M6 12h.01M12 12h.01M18 12h.01" strokeWidth={3} />,
+  copia: <><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5" /><path d="M15.5 8.5V6.5a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2" /></>,
+  cancella: <><path d="M8.5 5.5h11v13h-11L3.5 12z" /><path d="m11.5 9.5 5 5M16.5 9.5l-5 5" /></>,
   esci: <path d="M14 4.5H5.5v15H14M10.5 12H20m-3.5-3.5L20 12l-3.5 3.5" />,
   ok: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   freccia: <path d="m9 5 7 7-7 7" />,

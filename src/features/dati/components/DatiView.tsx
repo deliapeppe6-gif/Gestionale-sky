@@ -1,5 +1,6 @@
 "use client";
 
+import { Vuoto } from "@/components/ui/Vuoto";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Drawer } from "@/components/ui/Drawer";
 import { chiedi, eliminaVista, fissaVista, leggi, salvaVista } from "../actions";
@@ -148,7 +149,7 @@ export function DatiView({ viste, admin, iniziale, daAssistente = false }: { vis
           </div>
           {risultato.parziale && <p className="rounded-2xl bg-giallo p-3">Troppe righe: il calcolo usa solo le prime 20.000. Restringi il periodo.</p>}
           {risultato.righe.length ? <Tabella risultato={risultato} />
-            : <p className="pannello p-6">Nessun risultato. Togli un filtro per allargare la ricerca.</p>}
+            : <Vuoto icona="dati" titolo="Nessun risultato" testo="Togli un filtro per allargare la ricerca." />}
           {!piano.misura && risultato.righe.length > 0 && risultato.righe.length < risultato.totale &&
             <button className="bottone-chiaro w-full" disabled={inCorso} onClick={() => void altre()}>Mostra altre righe</button>}
         </section>

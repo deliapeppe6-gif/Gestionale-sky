@@ -72,7 +72,7 @@ export function Lavoro({ operatori }: { operatori: string[] }) {
 }
 
 export function Account() {
-  const { utente } = usaApp();
+  const { utente, cambia } = usaApp();
   const [attuale, setAttuale] = useState("");
   const [nuova, setNuova] = useState("");
   const { inCorso, errore, esegui } = useAzione();
@@ -80,6 +80,7 @@ export function Account() {
     <>
       <Gruppo titolo="Account">
         <Voce nome={utente.nome} testo={utente.ruolo === "admin" ? "Admin: gestisce tutto il negozio" : "Staff: per cambiare nome o ruolo chiedi a un admin"}><form action={esci}><button className="bottone-chiaro">Esci</button></form></Voce>
+        <Voce nome="Primi passi" testo="La guida breve per chi inizia, con una vendita di prova"><button className="bottone-chiaro" onClick={() => { cambia({ guida: [] }); avvisa("La trovi nella Dashboard"); }}>Rivedi</button></Voce>
         <Voce nome="Tutti i dispositivi" testo="Chiude ogni accesso aperto, anche questo. Utile se perdi l'iPad."><button className="bottone-chiaro" onClick={() => confirm("Uscire da tutti i dispositivi? Dovrai rifare l'accesso anche qui.") && void esciOvunque()}>Esci ovunque</button></Voce>
       </Gruppo>
       <Gruppo titolo="Cambia password">

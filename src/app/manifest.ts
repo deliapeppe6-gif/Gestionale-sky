@@ -8,6 +8,6 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#f2f4f7",
     theme_color: "#f3f4f6",
-    icons: [{ src: "/apple-icon", sizes: "180x180", type: "image/png" }],
+    icons: [{ src: "/icona-192.png", sizes: "192x192", type: "image/png" }, { src: "/icona-512.png", sizes: "512x512", type: "image/png" }, { src: "/icona-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }],
   };
 }

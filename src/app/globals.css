@@ -63,13 +63,22 @@ summary { list-style-position: inside; }
     .arriva { animation: arriva 260ms ease-out both; }
     .spunta { animation: spunta 220ms ease-out both; }
     .entra { animation: entra 700ms ease-out both; }
-    dialog[open], .pannello-laterale { animation: scorri 220ms ease-out both; }
+    .cresce { animation: cresce 140ms ease-out both; }
+    dialog[open] { animation: sale 260ms cubic-bezier(.2,.8,.2,1) backwards; }
+    .pannello-laterale { animation: scorri 220ms ease-out both; }
+    /* la riga toccata diventa la scheda */
+    .morph dialog[open] { animation: none; view-transition-name: scheda; }
+    @media (width >= 48rem) { dialog[open] { animation-name: scorri; } }
     dialog[open]::backdrop { animation: sfuma 200ms ease-out both; }
   }
 }
 @keyframes cresci { from { transform: scaleY(0); } }
-@keyframes arriva { from { transform: translateY(16px); opacity: 0; } }
+@keyframes arriva { from { transform: translateY(-10px); opacity: 0; } }
 @keyframes spunta { from { transform: scale(.6); opacity: 0; } }
 @keyframes entra { from { background-color: color-mix(in srgb, var(--color-ok) 28%, var(--color-carta)); } }
 @keyframes scorri { from { transform: translateX(40px); opacity: 0; } }
+@keyframes sale { from { transform: translateY(60%); } }
+@keyframes cresce { from { transform: scale(.94); opacity: 0; } }
+::view-transition-group(scheda), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(scheda), ::view-transition-new(scheda) { height: 100%; object-fit: cover; object-position: top; overflow: clip; }
 @keyframes sfuma { from { opacity: 0; } }

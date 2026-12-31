@@ -4,6 +4,7 @@ import { useDeferredValue, useState } from "react";
 import { Chip } from "@/components/ui/Chip";
 import { Griglia } from "@/components/ui/Griglia";
 import { SceltaVista } from "@/components/ui/SceltaVista";
+import { Vuoto } from "@/components/ui/Vuoto";
 import { Drawer } from "@/components/ui/Drawer";
 import { euro, leggiImporto } from "@/features/cassa/model";
 import { useAzione } from "@/lib/useAzione";
@@ -50,7 +51,7 @@ export function ListinoView({ voci, admin }: { voci: VoceListino[]; admin: boole
         { chiave: "codice", titolo: "Codice", valore: (v) => v.codice }, { chiave: "categoria", titolo: "Categoria", valore: (v) => v.categoria, modifica: { scelte: categorie.map((c) => ({ valore: c, testo: c })), salva: (v, x) => modifica(v, { categoria: x }) } },
         { chiave: "descrizione", titolo: "Descrizione", valore: (v) => v.descrizione, modifica: { salva: (v, x) => modifica(v, { descrizione: x }) } },
         { chiave: "importo", titolo: "Importo", tipo: "euro", valore: (v) => v.importo, modifica: { salva: (v, x) => modifica(v, { importo: x ? Number(x) : null }) } },
-        { chiave: "vincoli", titolo: "Vincoli", valore: (v) => v.vincoli, modifica: { salva: (v, x) => modifica(v, { vincoli: x }) } }]} /> : visibili.length === 0 ? <p className="pannello p-6">Nessuna voce trovata.</p> : (
+        { chiave: "vincoli", titolo: "Vincoli", valore: (v) => v.vincoli, modifica: { salva: (v, x) => modifica(v, { vincoli: x }) } }]} /> : visibili.length === 0 ? <Vuoto icona="listino" titolo="Nessuna voce trovata" /> : (
         <ul className="divide-y divide-linea pannello">{visibili.map((v) => (
           <li key={v.id} className="flex items-center gap-3 px-3 py-2">
             <span className="min-w-0 flex-1"><strong className="select-text">{v.codice}</strong>

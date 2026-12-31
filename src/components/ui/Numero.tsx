@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { fermo } from "@/lib/movimento";
 
 const FORMATI = {
   euro: new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }),
@@ -14,7 +15,7 @@ export function Numero({ valore, tipo = "numero" }: { valore: number; tipo?: key
   useEffect(() => {
     const partenza = da.current;
     if (partenza === valore) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { da.current = valore; setVisto(valore); return; }
+    if (fermo()) { da.current = valore; setVisto(valore); return; }
     let quadro = 0;
     let inizio: number | null = null;
     const passo = (t: number) => {
