@@ -35,7 +35,7 @@ export function ResiForm({ opzioni, oggi, riga, fatto }:
 
   // Invio tramite onSubmit: con action= React svuoterebbe i campi anche in caso di errore.
   return (
-    <form ref={form} className="border-t-8 border-giallo bg-white p-4"
+    <form ref={form} className="border-t-8 border-giallo bg-carta p-4"
       onSubmit={(e) => {
         e.preventDefault();
         const dati = new FormData(e.currentTarget);

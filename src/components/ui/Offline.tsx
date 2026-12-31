@@ -16,7 +16,7 @@ export function Offline() {
     return () => { window.removeEventListener("offline", via); window.removeEventListener("online", torna); };
   }, [router]);
   return assente ? (
-    <p role="alert" className="mb-4 bg-errore p-3 font-semibold text-white">
+    <p role="alert" className="mb-4 bg-errore p-3 font-semibold text-su">
       Connessione assente. Quello che vedi può non essere aggiornato e i salvataggi non partono.
     </p>
   ) : null;

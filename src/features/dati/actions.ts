@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { oggi } from "@/lib/date";
-import { aiAttiva, interpretaConAI } from "./ai";
 import { FONTI, validaPiano, type NomeFonte, type Piano } from "./catalogo";
 import { esegui, type Risultato } from "./esegui";
 import { conTesto, interpretaConRegole } from "./regole";
@@ -17,15 +16,9 @@ export async function chiedi(domanda: string, contesto: string | null): Promise<
   const qui = FONTI.find((f) => f === contesto) ?? null;
 
   const regole = interpretaConRegole(testo, qui as NomeFonte | null, oggi());
-  const capita = regole.fonteCerta && !regole.ignote.length;
-  let piano = !capita ? await interpretaConAI(testo, utente.ruolo, oggi(), qui) : null;
-  let avviso: string | null = null;
-  if (!piano) {
-    piano = validaPiano(conTesto(regole), utente.ruolo);
-    if (!regole.fonteCerta) avviso = "Non era chiaro dove cercare: ho usato i Resi. Puoi cambiare i dati qui sopra.";
-    else if (regole.ignote.length)
-      avviso = `${aiAttiva() ? "L'AI non ha risposto con un filtro valido. " : ""}Ho cercato come testo: ${regole.ignote.join(" ")}. Controlla i filtri.`;
-  }
+  const piano = validaPiano(conTesto(regole), utente.ruolo);
+  const avviso = !regole.fonteCerta ? "Non era chiaro dove cercare: ho usato i Resi. Puoi cambiare i dati qui sopra."
+    : regole.ignote.length ? `Ho cercato come testo: ${regole.ignote.join(" ")}. Controlla i filtri.` : null;
   if (!piano) return { errore: "Non ho capito la domanda. Prova a riscriverla o scegli i filtri a mano." };
   try {
     return { piano, risultato: await esegui(supabase, piano), avviso };

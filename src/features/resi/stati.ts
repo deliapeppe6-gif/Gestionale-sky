@@ -1,11 +1,11 @@
 /** Stati di un reso e passaggi consentiti. Le stesse regole sono nel database (private.controlla_stato). */
 export const STATI = {
   APERTO: { testo: "Aperto", classe: "bg-giallo text-inchiostro" },
-  IN_LAVORAZIONE: { testo: "In lavorazione", classe: "bg-azione text-white" },
-  ATTESA_CORRIERE: { testo: "Attesa corriere", classe: "bg-azione text-white" },
-  PRONTO_RITIRO: { testo: "Pronto al ritiro", classe: "bg-ok text-white" },
-  SOSTITUITO: { testo: "Sostituito", classe: "bg-ok text-white" },
-  RIMBORSATO: { testo: "Rimborsato", classe: "bg-ok text-white" },
+  IN_LAVORAZIONE: { testo: "In lavorazione", classe: "bg-azione/20 text-inchiostro" },
+  ATTESA_CORRIERE: { testo: "Attesa corriere", classe: "bg-azione/20 text-inchiostro" },
+  PRONTO_RITIRO: { testo: "Pronto al ritiro", classe: "bg-ok/20 text-inchiostro" },
+  SOSTITUITO: { testo: "Sostituito", classe: "bg-ok/20 text-inchiostro" },
+  RIMBORSATO: { testo: "Rimborsato", classe: "bg-ok/20 text-inchiostro" },
   CHIUSO: { testo: "Chiuso", classe: "bg-linea text-inchiostro" },
   ANNULLATO: { testo: "Annullato", classe: "bg-linea text-inchiostro" },
 } as const;

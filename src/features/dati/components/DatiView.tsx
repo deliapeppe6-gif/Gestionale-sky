@@ -5,7 +5,6 @@ import { Drawer } from "@/components/ui/Drawer";
 import { chiedi, eliminaVista, fissaVista, leggi, salvaVista } from "../actions";
 import { descriviFiltro, descriviMisura, fonteDi, FONTI, pianoVuoto, type Filtro, type Funzione, type NomeFonte, type Piano } from "../catalogo";
 import type { Risultato } from "../esegui";
-import { passaggio } from "../passaggio";
 import type { Vista } from "../viste";
 import { FiltroForm } from "./FiltroForm";
 import { Tabella } from "./Tabella";
@@ -16,7 +15,7 @@ const SENZA_RETE = "Connessione assente. Riprova.";
 
 type Pannello = { tipo: "filtro"; indice: number | null } | { tipo: "opzioni" } | { tipo: "salva" };
 
-export function DatiView({ viste, admin, iniziale }: { viste: Vista[]; admin: boolean; iniziale: Vista | null }) {
+export function DatiView({ viste, admin, iniziale, daAssistente = false }: { viste: Vista[]; admin: boolean; iniziale: Vista | null; daAssistente?: boolean }) {
   const [domanda, setDomanda] = useState(iniziale?.nome ?? "");
   const [piano, setPiano] = useState<Piano | null>(iniziale?.piano ?? null);
   const [risultato, setRisultato] = useState<Risultato | null>(null);
@@ -62,10 +61,11 @@ export function DatiView({ viste, admin, iniziale }: { viste: Vista[]; admin: bo
   }
 
   useEffect(() => {
-    if (passaggio.domanda) {
-      const { domanda: d, contesto } = passaggio;
-      passaggio.domanda = "";
-      void invia(d, contesto);
+    let passato: Piano | null = null;
+    try { passato = JSON.parse(sessionStorage.getItem("piano") ?? "null"); sessionStorage.removeItem("piano"); } catch { /* memoria non disponibile */ }
+    if (passato && daAssistente) {
+      setPiano(passato);
+      void applica(passato);
     } else if (iniziale) void applica(iniziale.piano);
     // solo all'apertura della pagina
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -113,11 +113,11 @@ export function DatiView({ viste, admin, iniziale }: { viste: Vista[]; admin: bo
 
       {piano && (
         <div className="flex flex-wrap items-center gap-2">
-          <button className="min-h-12 rounded-md bg-inchiostro px-4 font-semibold text-white" onClick={() => setPannello({ tipo: "opzioni" })}>
+          <button className="min-h-12 rounded-lg bg-azione px-4 font-medium text-su" onClick={() => setPannello({ tipo: "opzioni" })}>
             {fonteDi(piano.fonte).titolo}: {descriviMisura(piano)}
           </button>
           {piano.filtri.map((f, i) => (
-            <span key={`${f.col}${f.op}${f.val}${i}`} className="inline-flex rounded-md border border-azione bg-white">
+            <span key={`${f.col}${f.op}${f.val}${i}`} className="inline-flex rounded-lg border border-azione bg-carta">
               <button className="min-h-12 pl-4 pr-1 font-semibold" onClick={() => setPannello({ tipo: "filtro", indice: i })}>
                 {descriviFiltro(piano.fonte, f)}</button>
               <button className="min-h-12 min-w-12 text-xl text-azione" aria-label={`Togli ${descriviFiltro(piano.fonte, f)}`}
@@ -131,7 +131,7 @@ export function DatiView({ viste, admin, iniziale }: { viste: Vista[]; admin: bo
       {avviso && <p role="status" className="rounded-2xl bg-giallo p-3">{avviso}</p>}
       {errore && <p role="alert" className="text-errore">{errore}</p>}
 
-      {inCorso && !risultato && <div className="h-64 bg-white motion-safe:animate-pulse" aria-hidden />}
+      {inCorso && !risultato && <div className="h-64 bg-carta motion-safe:animate-pulse" aria-hidden />}
       {piano && risultato && (
         <section aria-busy={inCorso} className={`space-y-3 transition-opacity ${inCorso ? "opacity-60" : ""}`}>
           <div className="flex flex-wrap items-center gap-2">

@@ -1,114 +1,69 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { Chip } from "@/components/ui/Chip";
-import type { Ruolo } from "@/config/menu";
-import { useAzione } from "@/lib/useAzione";
-import { salvaOpzione, salvaOreCodice, salvaParametro, salvaUtente, type Opzione } from "../actions";
+import { Account, Aspetto, Lavoro, Navigazione } from "./Personali";
+import { SezioneAssistente, SezioneAvvisi, SezioneNegozio, SezionePermessi, SezionePersone, SezionePrivacy, SezioneRegole, SezioneSicurezza, SezioneTurni, SezioneVoci, type DatiAdmin } from "./Amministrazione";
 
-export type Utente = { id: string; nome: string; ruolo: Ruolo; attivo: boolean };
-export type Controllo = { nome: string; ok: boolean; dettaglio: string };
-type Scheda = "utenti" | "voci" | "parametri" | "sicurezza";
+type Nome = "aspetto" | "navigazione" | "lavoro" | "account" | "negozio" | "persone" | "permessi" | "voci" | "regole" | "turni" | "avvisi" | "assistente" | "privacy" | "sicurezza";
+/** Le parole aggiuntive servono alla ricerca: si trova una voce anche senza conoscerne il nome esatto. */
+const SEZIONI: { id: Nome; titolo: string; gruppo: "Per te" | "Negozio"; parole: string }[] = [
+  { id: "aspetto", titolo: "Aspetto", gruppo: "Per te", parole: "tema scuro chiaro notte colore testo grande caratteri spazio righe compatto animazioni" },
+  { id: "navigazione", titolo: "Dashboard e menu", gruppo: "Per te", parole: "pagina iniziale home barra in basso pulsanti riquadri widget ordine" },
+  { id: "lavoro", titolo: "Modo di lavorare", gruppo: "Per te", parole: "operatore proposto pagamento contanti pos vista griglia elenco bacheca" },
+  { id: "account", titolo: "Account", gruppo: "Per te", parole: "password esci dispositivi uscita accesso" },
+  { id: "negozio", titolo: "Negozio", gruppo: "Negozio", parole: "nome apertura chiusura giorni domenica" },
+  { id: "persone", titolo: "Persone", gruppo: "Negozio", parole: "utenti ruoli admin staff sospendi attiva nuovo collega" },
+  { id: "permessi", titolo: "Permessi", gruppo: "Negozio", parole: "staff può modificare esportare excel cassa clienti vendite" },
+  { id: "voci", titolo: "Voci dei menu", gruppo: "Negozio", parole: "operatori categorie promo proposte tag montesanto motivi lavorazioni apparati disdetta" },
+  { id: "regole", titolo: "Regole", gruppo: "Negozio", parole: "parametri soglie fondo cassa tolleranza giorni reso scadenze credito ricariche copertura" },
+  { id: "turni", titolo: "Tipi di turno", gruppo: "Negozio", parole: "codici mattina pomeriggio spezzato ferie ore" },
+  { id: "avvisi", titolo: "Avvisi", gruppo: "Negozio", parole: "controllo automatico notifiche ammanco doppie gara" },
+  { id: "assistente", titolo: "Assistente AI", gruppo: "Negozio", parole: "intelligenza artificiale limite consumo istruzioni claude chiave" },
+  { id: "privacy", titolo: "Dati e privacy", gruppo: "Negozio", parole: "backup registro cancellare anonimizzare conservazione gdpr copia" },
+  { id: "sicurezza", titolo: "Sicurezza", gruppo: "Negozio", parole: "controlli chiavi server europa database" },
+];
 
-const LISTE: [string, string][] = [["operatore", "Operatori"], ["categoria", "Categorie di vendita"], ["promo", "Promo"], ["proposta_comm", "Proposte commerciali"], ["tag", "Tag"],
-  ["motivo", "Motivi reso"], ["lavorazione", "Lavorazioni"], ["tech_apparato", "Apparati"], ["motivo_disdetta", "Motivi disdetta"], ["motivo_sostituzione", "Motivi sostituzione"]];
+export function ImpostazioniView({ operatori, admin, iniziale }: { operatori: string[]; admin: DatiAdmin | null; iniziale: string | null }) {
+  const mie = SEZIONI.filter((s) => admin || s.gruppo === "Per te");
+  const [scelta, setScelta] = useState<Nome>(mie.find((s) => s.id === iniziale)?.id ?? "aspetto");
+  const [cerca, setCerca] = useState("");
+  const parole = cerca.toLowerCase().split(/\s+/).filter(Boolean);
+  const visibili = mie.filter((s) => parole.every((p) => `${s.titolo} ${s.parole}`.toLowerCase().includes(p)));
+  const apri = (id: Nome) => { setScelta(id); window.history.replaceState(null, "", `/impostazioni?s=${id}`); window.scrollTo({ top: 0 }); };
 
-export function ImpostazioniView({ io, utenti, opzioni, parametri, codici, controlli }: {
-  io: string; utenti: Utente[]; opzioni: Opzione[]; parametri: { chiave: string; valore: number; descrizione: string }[];
-  codici: { codice: string; nome: string; ore: number }[]; controlli: Controllo[];
-}) {
-  const [scheda, setScheda] = useState<Scheda>("utenti");
   return (
-    <div className="space-y-4">
-      <Chip<Scheda> titolo="Sezione" valore={scheda} scegli={setScheda} voci={[{ valore: "utenti", testo: "Utenti" }, { valore: "voci", testo: "Voci dei menu" },
-        { valore: "parametri", testo: "Parametri" }, { valore: "sicurezza", testo: "Sicurezza e backup" }]} />
-      {scheda === "utenti" && (
-        <section className="space-y-3">
-          <p>Per aggiungere una persona crea il suo utente in Supabase (Authentication, Users, Add user). Compare qui come sospesa: scrivi il nome e attivala.</p>
-          {utenti.map((u) => <RigaUtente key={`${u.id}${u.ruolo}${u.attivo}${u.nome}`} u={u} mio={u.id === io} />)}
-        </section>
-      )}
-      {scheda === "voci" && <Voci opzioni={opzioni} />}
-      {scheda === "parametri" && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <section className="pannello p-4"><h2 className="mb-2 font-bold">Regole del negozio</h2>
-            {parametri.map((p) => <Numero key={p.chiave} titolo={p.descrizione} valore={p.valore} salva={(n) => salvaParametro(p.chiave, n)} />)}</section>
-          <section className="pannello p-4"><h2 className="mb-2 font-bold">Ore per codice turno</h2>
-            {codici.map((c) => <Numero key={c.codice} titolo={`${c.codice} ${c.nome}`} valore={c.ore} salva={(n) => salvaOreCodice(c.codice, n)} />)}</section>
+    <div className="gap-7 sm:flex">
+      <nav aria-label="Sezioni delle impostazioni" className="mb-5 shrink-0 sm:sticky sm:top-4 sm:mb-0 sm:h-fit sm:w-52">
+        <input className="campo mb-3" type="search" aria-label="Cerca nelle impostazioni" placeholder="Cerca" value={cerca} onChange={(e) => setCerca(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && visibili[0]) apri(visibili[0].id); }} />
+        {!cerca && <select className="campo sm:hidden" aria-label="Sezione" value={scelta} onChange={(e) => apri(e.target.value as Nome)}>{mie.map((s) => <option key={s.id} value={s.id}>{s.titolo}</option>)}</select>}
+        <div className={cerca ? "" : "hidden sm:block"}>
+          {visibili.length === 0 && <p className="px-3 text-sm">Nessuna impostazione trovata. Prova con un&apos;altra parola.</p>}
+          {(["Per te", "Negozio"] as const).map((g) => visibili.some((s) => s.gruppo === g) && (
+            <div key={g} className="mb-3"><p className="px-3 text-sm text-tenue">{g}</p>
+              {visibili.filter((s) => s.gruppo === g).map((s) => <button key={s.id} aria-current={s.id === scelta ? "page" : undefined} onClick={() => apri(s.id)}
+                className={`premi block min-h-11 w-full rounded-lg px-3 text-left font-medium ${s.id === scelta ? "bg-azione/14 text-azione" : ""}`}>{s.titolo}</button>)}</div>
+          ))}
         </div>
-      )}
-      {scheda === "sicurezza" && (
-        <section className="space-y-4">
-          <ul className="pannello divide-y divide-linea">{controlli.map((c) => (
-            <li key={c.nome} className="flex gap-3 p-3"><span className={`h-fit rounded-full px-3 py-1 text-sm font-semibold ${c.ok ? "bg-ok text-white" : "bg-giallo"}`}>{c.ok ? "A posto" : "Controlla"}</span>
-              <span><strong className="block">{c.nome}</strong><span className="text-sm">{c.dettaglio}</span></span></li>
-          ))}</ul>
-          <div className="flex flex-wrap gap-2">
-            <Link className="bottone" href="/impostazioni/registro">Registro modifiche</Link>
-            <a className="bottone-chiaro" href="/impostazioni/backup" download>Scarica backup JSON</a></div>
-          <p className="text-sm">Il backup contiene dati personali dei clienti: conservalo in un posto protetto. Il download viene scritto nel registro.</p>
-        </section>
-      )}
-    </div>
-  );
-}
-
-function RigaUtente({ u, mio }: { u: Utente; mio: boolean }) {
-  const [nome, setNome] = useState(u.nome);
-  const { inCorso, errore, esegui } = useAzione();
-  return (
-    <div className="pannello space-y-2 p-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <input className="campo min-w-40 flex-1" aria-label="Nome" maxLength={60} disabled={mio} value={nome} onChange={(e) => setNome(e.target.value)} />
-        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${u.ruolo === "admin" ? "bg-inchiostro text-white" : "bg-linea"}`}>{u.ruolo}</span>
-        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${u.attivo ? "bg-ok text-white" : "bg-giallo"}`}>{u.attivo ? "attivo" : "sospeso"}</span>
-        {mio ? <span className="text-sm">Sei tu</span> : <>
-          {nome !== u.nome && <button className="bottone" disabled={inCorso} onClick={() => esegui(() => salvaUtente(u.id, nome, u.ruolo, u.attivo))}>Salva nome</button>}
-          <button className="bottone-chiaro" disabled={inCorso} onClick={() => confirm(u.ruolo === "admin" ? `Togliere i poteri di admin a ${u.nome}?` : `Dare a ${u.nome} pieno controllo come admin?`) &&
-            esegui(() => salvaUtente(u.id, nome, u.ruolo === "admin" ? "staff" : "admin", u.attivo))}>{u.ruolo === "admin" ? "Rendi staff" : "Rendi admin"}</button>
-          <button className="bottone-chiaro" disabled={inCorso} onClick={() => (!u.attivo || confirm(`Sospendere ${u.nome}? Non potrà più entrare.`)) &&
-            esegui(() => salvaUtente(u.id, nome, u.ruolo, !u.attivo))}>{u.attivo ? "Sospendi" : "Attiva"}</button></>}
+      </nav>
+      <div className="min-w-0 max-w-3xl flex-1">
+        {scelta === "aspetto" && <Aspetto />}
+        {scelta === "navigazione" && <Navigazione />}
+        {scelta === "lavoro" && <Lavoro operatori={operatori} />}
+        {scelta === "account" && <Account />}
+        {admin && <>
+          {scelta === "negozio" && <SezioneNegozio d={admin} />}
+          {scelta === "persone" && <SezionePersone d={admin} />}
+          {scelta === "permessi" && <SezionePermessi d={admin} />}
+          {scelta === "voci" && <SezioneVoci d={admin} />}
+          {scelta === "regole" && <SezioneRegole d={admin} />}
+          {scelta === "turni" && <SezioneTurni d={admin} />}
+          {scelta === "avvisi" && <SezioneAvvisi d={admin} />}
+          {scelta === "assistente" && <SezioneAssistente d={admin} />}
+          {scelta === "privacy" && <SezionePrivacy d={admin} />}
+          {scelta === "sicurezza" && <SezioneSicurezza d={admin} />}
+        </>}
       </div>
-      {errore && <p role="alert" className="text-errore">{errore}</p>}
     </div>
-  );
-}
-
-function Voci({ opzioni }: { opzioni: Opzione[] }) {
-  const [lista, setLista] = useState("operatore");
-  const [testo, setTesto] = useState("");
-  const { inCorso, errore, esegui } = useAzione();
-  const mie = opzioni.filter((o) => o.lista === lista);
-  return (
-    <section className="space-y-3">
-      <Chip titolo="Elenco" valore={lista} scegli={setLista} voci={LISTE.map(([v, t]) => ({ valore: v, testo: t }))} />
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); esegui(() => salvaOpzione({ id: null, lista, valore: testo, ordine: mie.length + 1, attivo: true, escludi_cassa: false, escludi_saldo: false }), undefined, () => setTesto("")); }}>
-        <input className="campo" aria-label="Nuova voce" placeholder="Nuova voce" required maxLength={60} value={testo} onChange={(e) => setTesto(e.target.value)} />
-        <button className="bottone" disabled={inCorso}>Aggiungi</button></form>
-      {errore && <p role="alert" className="text-errore">{errore}</p>}
-      <ul className="pannello divide-y divide-linea">{mie.map((o) => (
-        <li key={o.id} className="flex flex-wrap items-center gap-3 px-3 py-1"><span className={`flex-1 ${o.attivo ? "" : "line-through"}`}>{o.valore}</span>
-          {lista === "tag" && (["escludi_cassa", "escludi_saldo"] as const).map((k) => (
-            <label key={k} className="flex min-h-12 items-center gap-2"><input type="checkbox" className="size-6" checked={o[k]} disabled={inCorso} onChange={() => esegui(() => salvaOpzione({ ...o, [k]: !o[k] }))} />
-              {k === "escludi_cassa" ? "Fuori dalla cassa" : "Fuori dal saldo"}</label>))}
-          <button className="min-h-12 px-2 font-semibold text-azione" disabled={inCorso} onClick={() => esegui(() => salvaOpzione({ ...o, attivo: !o.attivo }))}>{o.attivo ? "Disattiva" : "Riattiva"}</button></li>
-      ))}</ul>
-      <p className="text-sm">Una voce disattivata sparisce dai menu ma resta nelle righe già salvate.</p>
-    </section>
-  );
-}
-
-function Numero({ titolo, valore, salva }: { titolo: string; valore: number; salva: (n: number) => Promise<string | null> }) {
-  const iniziale = String(valore).replace(".", ",");
-  const [t, setT] = useState(iniziale);
-  const { inCorso, errore, esegui } = useAzione();
-  return (
-    <form className="border-t border-linea py-2" onSubmit={(e) => { e.preventDefault(); esegui(() => salva(t.trim() ? Number(t.replace(",", ".")) : NaN)); }}>
-      <label className="flex items-center gap-3"><span className="flex-1">{titolo}</span>
-        <input className="campo w-24 text-right" inputMode="decimal" value={t} onChange={(e) => setT(e.target.value)} />
-        <button className="bottone-chiaro" disabled={inCorso || t === iniziale}>Salva</button></label>
-      {errore && <p role="alert" className="text-errore">{errore}</p>}
-    </form>
   );
 }

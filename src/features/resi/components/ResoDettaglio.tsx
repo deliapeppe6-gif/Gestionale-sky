@@ -63,7 +63,7 @@ export function ResoDettaglio({ riga, admin, cambia, modifica, elimina }: {
 
       <section>
         <h3 className="mb-2 font-bold">Cronologia</h3>
-        {d === null && <div className="h-20 bg-white motion-safe:animate-pulse" />}
+        {d === null && <div className="h-20 bg-carta motion-safe:animate-pulse" />}
         {d === "errore" && <p className="text-errore">Cronologia non disponibile. Chiudi e riapri il dettaglio.</p>}
         {d !== null && d !== "errore" && (d.eventi.length === 0 ? <p>Nessun passaggio registrato.</p> : (
           <ol className="space-y-2 border-l-4 border-linea pl-3">

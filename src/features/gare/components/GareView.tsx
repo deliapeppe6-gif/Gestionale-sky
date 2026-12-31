@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useState } from "react";
+import { usaPermesso } from "@/features/preferenze/Contesto";
 import { Chip } from "@/components/ui/Chip";
 import { Drawer } from "@/components/ui/Drawer";
 import { Numero } from "@/components/ui/Numero";
@@ -24,7 +25,8 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
     : { ...s, giorni: [...s.giorni.filter((g) => g.data !== a.giorno.data), a.giorno] });
   const [giorno, setGiorno] = useState(giornoIniziale);
   const [operatore, setOperatore] = useState(operatori[0] ?? "");
-  const [scheda, setScheda] = useState<"inserisci" | "report" | "simula">("inserisci");
+  const puoInserire = usaPermesso("gare_inserisci");
+  const [scheda, setScheda] = useState<"inserisci" | "report" | "simula">(puoInserire ? "inserisci" : "report");
   const [prova, setProva] = useState<Record<number, number>>({});
   const [config, setConfig] = useState(false);
 
@@ -49,12 +51,12 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
       {ferma && <p className="rounded-2xl bg-giallo p-3 font-semibold">Mese consolidato: i dati sono in sola lettura.</p>}
       <section className="pannello space-y-3 p-4">
         <p><strong className="titolo text-5xl"><Numero valore={c.totale} /></strong> punti. {c.prossima
-          ? <>Ne mancano <strong>{num(c.mancano)}</strong> al gradino {c.prossima.livello}.</> : "Siete in cima alla scala."}</p>
+          ? <>Ne mancano <strong>{num(c.mancano)}</strong> alla soglia {c.prossima.livello}.</> : "Siete in cima alla scala."}</p>
         <Scala soglie={soglie} punti={c.totale} proiezione={c.proiezionePunti} />
         <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl bg-linea">
           {([["Punti", c.totale, gara.target_punti, c.proiezionePunti], ["SIM", c.sim, gara.target_sim, c.proiezioneSim],
             ["Bundle", c.bundle, gara.target_bundle, c.proiezioneBundle]] as const).map(([k, v, obiettivo, p]) => (
-            <div key={k} className="bg-white p-3">
+            <div key={k} className="bg-carta p-3">
               <dt className="text-sm">{k}</dt>
               <dd><strong className="text-xl">{num(v)}</strong>{obiettivo > 0 && ` su ${num(obiettivo)}`}
                 {obiettivo > 0 && <span className="mt-1 block h-3 rounded-full bg-fondo"><span className="block h-3 rounded-full bg-azione transition-[width] duration-500" style={{ width: `${Math.min(100, (v / obiettivo) * 100)}%` }} /></span>}
@@ -66,7 +68,7 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
       </section>
 
       <div className="flex flex-wrap items-end gap-3 print:hidden">
-        <Chip titolo="Vista" valore={scheda} scegli={setScheda} voci={[{ valore: "inserisci", testo: "Inserisci" }, { valore: "report", testo: "Report" }, { valore: "simula", testo: "Simula" }]} />
+        <Chip titolo="Vista" valore={scheda} scegli={setScheda} voci={[...(puoInserire ? [{ valore: "inserisci" as const, testo: "Inserisci" }] : []), { valore: "report", testo: "Report" }, { valore: "simula", testo: "Simula" }]} />
         <a className="bottone-chiaro" href={`/gare/export?mese=${gara.mese.slice(0, 7)}&formato=xlsx`} download>Excel</a>
         <a className="bottone-chiaro" href={`/gare/export?mese=${gara.mese.slice(0, 7)}&formato=csv`} download>CSV</a>
         <button className="bottone-chiaro" onClick={() => { setScheda("report"); setTimeout(() => window.print(), 100); }}>Stampa</button>
@@ -126,7 +128,7 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
           </div>
           <div className="overflow-x-auto pannello">
             <table className="w-full text-left text-sm">
-              <thead className="bg-inchiostro text-white"><tr>{["Voce", "Gruppo", "Punti", "Pezzi", "KO", "Totale"].map((h, i) => <th key={h} className={`px-3 py-3 ${i > 1 ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
+              <thead className="bg-notte text-white"><tr>{["Voce", "Gruppo", "Punti", "Pezzi", "KO", "Totale"].map((h, i) => <th key={h} className={`px-3 py-3 ${i > 1 ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
               <tbody>{righeGara(voci, stato.ins).map((r) => (
                 <tr key={r.area + r.segmento + r.nome} className="border-b border-linea even:bg-fondo">
                   <td className="px-3 py-2">{r.nome}</td><td className="px-3">{r.area} {r.segmento}</td>
@@ -140,9 +142,9 @@ export function GareView({ dati, operatori, giornoIniziale, ultimoGiorno, admin 
 
       {scheda === "simula" && (
         <section className="space-y-3">
-          <div className="sticky top-0 z-10 rounded-2xl bg-inchiostro p-4 text-white" role="status">
+          <div className="sticky top-0 z-10 rounded-2xl bg-notte p-4 text-white" role="status">
             <p className="titolo text-4xl"><Numero valore={c.totale + provati} /> punti{provati > 0 && `, ${num(provati)} in più`}</p>
-            <p>{simulato.raggiunta && simulato.raggiunta.livello > (c.raggiunta?.livello ?? 0) && <strong className="spunta mr-2 inline-block rounded-full bg-giallo px-3 py-1 text-inchiostro">Saliresti al gradino {simulato.raggiunta.livello}</strong>}{simulato.prossima ? `Mancherebbero ${num(simulato.mancano)} punti alla soglia ${simulato.prossima.livello}.` : "Arriveresti alla soglia massima."}</p>
+            <p>{simulato.raggiunta && simulato.raggiunta.livello > (c.raggiunta?.livello ?? 0) && <strong className="spunta mr-2 inline-block rounded-full bg-giallo px-3 py-1 text-inchiostro">Saliresti alla soglia {simulato.raggiunta.livello}</strong>}{simulato.prossima ? `Mancherebbero ${num(simulato.mancano)} punti alla soglia ${simulato.prossima.livello}.` : "Arriveresti alla soglia massima."}</p>
           </div>
           <p>Aggiungi vendite ipotetiche: non viene salvato niente. Accanto trovi quante ne servirebbero, da sole, per il prossimo scatto.</p>
           <ul className="divide-y divide-linea pannello">

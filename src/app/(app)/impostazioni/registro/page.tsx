@@ -41,7 +41,7 @@ export default async function Registro({ searchParams }: { searchParams: Promise
         <label><span className="etichetta">Azione</span><select className="campo" name="azione" defaultValue={p.azione ?? ""}><option value="">Tutte</option>
           {Object.entries(AZIONI).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
         <label><span className="etichetta">Sezione</span><select className="campo" name="tabella" defaultValue={p.tabella ?? ""}><option value="">Tutte</option>
-          {["resi", "clienti", "diario", "chiusure", "gare", "gara_voci", "gara_inserimenti", "turni", "promemoria", "listino", "opzioni", "parametri", "profiles", "viste"].map((t) => <option key={t}>{t}</option>)}</select></label>
+          {["resi", "clienti", "diario", "chiusure", "gare", "gara_voci", "gara_inserimenti", "turni", "promemoria", "listino", "opzioni", "parametri", "profiles", "permessi", "impostazioni", "viste"].map((t) => <option key={t}>{t}</option>)}</select></label>
         <button className="bottone">Mostra</button>
       </form>
       {voci.length === 0 ? <p className="pannello p-6">Nessuna modifica in questo periodo.</p> : (

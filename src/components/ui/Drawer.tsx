@@ -13,11 +13,11 @@ export function Drawer({ titolo, chiudi, children }:
 
   return (
     <dialog ref={ref} aria-label={titolo} onCancel={(e) => { e.preventDefault(); chiudi(); }}
-      className="m-0 ml-auto h-dvh rounded-l-3xl max-h-dvh w-full max-w-lg bg-fondo p-0 text-inchiostro backdrop:bg-inchiostro/60">
+      className="m-0 ml-auto h-dvh rounded-l-2xl border-l border-linea max-h-dvh w-full max-w-lg bg-fondo p-0 text-inchiostro backdrop:bg-notte/60">
       <div className="flex h-full flex-col">
-        <header className="flex items-center justify-between bg-(--sez,#14213d) px-5 py-3 text-(--sez-sopra,#ffffff)">
+        <header className="flex items-center justify-between border-b border-linea bg-carta px-5 py-2">
           <h2 className="titolo text-xl">{titolo}</h2>
-          <button type="button" className="premi min-h-12 rounded-full bg-white/20 px-5 font-semibold" onClick={chiudi}>Chiudi</button>
+          <button type="button" className="premi min-h-11 rounded-lg px-3 font-medium text-azione" onClick={chiudi}>Chiudi</button>
         </header>
         <div className="flex-1 overflow-y-auto overscroll-contain p-4">{children}</div>
       </div>

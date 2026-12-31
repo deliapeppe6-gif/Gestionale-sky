@@ -4,12 +4,16 @@ import { useRouter } from "next/navigation";
 import { Fragment, useDeferredValue, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { avvisa } from "@/components/ui/Avvisi";
 import { Barre } from "@/components/ui/Barre";
+import { Griglia } from "@/components/ui/Griglia";
 import { Drawer } from "@/components/ui/Drawer";
+import { SceltaVista } from "@/components/ui/SceltaVista";
 import { Numero } from "@/components/ui/Numero";
 import { euro } from "@/features/cassa/model";
+import { usaApp, usaPermesso } from "@/features/preferenze/Contesto";
 import { dataLunga, oggi as oggiAdesso } from "@/lib/date";
 import { eliminaRiga, salvaRiga, salvaSaldo } from "../actions";
 import { contaCassa, totali, type Opzioni, type Riga, type Valori } from "../model";
+import { colonneGriglia } from "../griglia";
 import { ImportoForm } from "./ImportoForm";
 import { bozzaDa, bozzaNuova, VenditaForm, type Bozza } from "./VenditaForm";
 
@@ -29,11 +33,13 @@ export function DiarioView({ righe, opzioni, mese, oggi, io, saldoPrecedente, ad
   const [viste, ottimista] = useOptimistic(righe, (attuali: Riga[], a: Azione) => {
     if ("elimina" in a) return attuali.filter((r) => r.id !== a.elimina);
     const resto = attuali.filter((r) => r.id !== a.salva.id);
-    return [a.salva, ...resto].sort((x, y) => y.data.localeCompare(x.data));
+    return (attuali.some((r) => r.id === a.salva.id) ? attuali.map((r) => (r.id === a.salva.id ? a.salva : r)) : [a.salva, ...resto]).sort((x, y) => y.data.localeCompare(x.data));
   });
 
-  const operatoreBase = opzioni.operatori.find((o) => o.toLowerCase() === io.toLowerCase()) ?? opzioni.operatori[0] ?? io;
-  const [modulo, setModulo] = useState({ chiave: 0, bozza: bozzaNuova(oggi, operatoreBase) });
+  const { pref, cambia } = usaApp();
+  const puoModificare = usaPermesso("vendite_modifica");
+  const operatoreBase = opzioni.operatori.find((o) => o === pref.operatore) ?? opzioni.operatori.find((o) => o.toLowerCase() === io.toLowerCase()) ?? opzioni.operatori[0] ?? io;
+  const [modulo, setModulo] = useState({ chiave: 0, bozza: { ...bozzaNuova(oggi, operatoreBase), metodo: pref.pagamento } as Bozza });
   const [fallite, setFallite] = useState<Fallita[]>([]);
   const [errore, setErrore] = useState<string | null>(null);
   const [pannello, setPannello] = useState<Pannello | null>(null);
@@ -70,7 +76,7 @@ export function DiarioView({ righe, opzioni, mese, oggi, io, saldoPrecedente, ad
   /** Il modulo si libera subito per il cliente dopo; se il salvataggio fallisce la vendita resta recuperabile. */
   function nuova(v: Valori, bozza: Bozza) {
     const chiave = ++progressivo.current;
-    setModulo((m) => ({ chiave: m.chiave + 1, bozza: bozzaNuova(oggi, v.operatore) }));
+    setModulo((m) => ({ chiave: m.chiave + 1, bozza: { ...bozzaNuova(oggi, v.operatore), metodo: pref.pagamento } }));
     avvia(async () => {
       if (v.data.startsWith(mese)) ottimista({ salva: { ...v, id: `nuova-${chiave}`, updated_at: "" } });
       const e = await salvaRiga(v, null, bozza.id).catch(() => SENZA_RETE);
@@ -107,7 +113,7 @@ export function DiarioView({ righe, opzioni, mese, oggi, io, saldoPrecedente, ad
       </div>
 
       {fallite.map((f) => (
-        <div key={f.chiave} role="alert" className="flex flex-wrap items-center gap-3 bg-errore p-3 text-white">
+        <div key={f.chiave} role="alert" className="flex flex-wrap items-center gap-3 bg-errore p-3 text-su">
           <p className="flex-1">Vendita da {f.bozza.importo} € non salvata. {f.errore}</p>
           <button className="min-h-12 rounded-md border border-white px-4 font-semibold" onClick={() => {
             setFallite((x) => x.filter((y) => y.chiave !== f.chiave));
@@ -117,22 +123,22 @@ export function DiarioView({ righe, opzioni, mese, oggi, io, saldoPrecedente, ad
       ))}
 
       <div className="grid gap-3 lg:grid-cols-3">
-        <div className="rounded-2xl bg-inchiostro p-4 text-white">
+        <div className="pannello p-4">
           <p>Saldo credito</p>
-          <p className="titolo text-4xl">{saldoPrecedente === null ? "Da impostare" : <Numero valore={t.saldo} tipo="euro" />}</p>
+          <p className="titolo text-3xl">{saldoPrecedente === null ? "Da impostare" : <Numero valore={t.saldo} tipo="euro" />}</p>
           {saldoPrecedente !== null && <p className="text-sm">A inizio mese {euro(saldoPrecedente)}</p>}
         </div>
-        <div className="rounded-2xl bg-azione p-4 text-white">
-          <p>Oggi</p><p className="titolo text-4xl"><Numero valore={diOggi.venduto} tipo="euro" /></p><p className="text-sm">{diOggi.numero} operazioni</p>
+        <div className="pannello p-4">
+          <p>Oggi</p><p className="titolo text-3xl"><Numero valore={diOggi.venduto} tipo="euro" /></p><p className="text-sm">{diOggi.numero} operazioni</p>
         </div>
         <div className="pannello p-4">
-          <p>Questo mese</p><p className="titolo text-4xl"><Numero valore={t.venduto} tipo="euro" /></p>
+          <p>Questo mese</p><p className="titolo text-3xl"><Numero valore={t.venduto} tipo="euro" /></p>
           <p className="text-sm">{t.numero} operazioni, media {euro(t.numero ? t.venduto / t.numero : 0)}</p>
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-linea lg:grid-cols-5">
         {([["Contanti", t.contanti, "euro"], ["POS", t.pos, "euro"], ["Satispay e bonifici", t.altri, "euro"], ["Da 10 €", t.da10, "numero"], ["Da 20 €", t.da20, "numero"]] as const).map(([k, v, tipo]) => (
-          <div key={k} className="bg-white p-3"><dt className="text-sm">{k}</dt><dd className="text-lg font-bold"><Numero valore={v} tipo={tipo} /></dd></div>
+          <div key={k} className="bg-carta p-3"><dt className="text-sm">{k}</dt><dd className="text-lg font-bold"><Numero valore={v} tipo={tipo} /></dd></div>
         ))}
       </dl>
 
@@ -158,7 +164,8 @@ export function DiarioView({ righe, opzioni, mese, oggi, io, saldoPrecedente, ad
         <label className="min-w-40 flex-1"><span className="etichetta">Cerca</span>
           <input className="campo" type="search" placeholder="Cliente, cellulare, note" value={cerca} onChange={(e) => setCerca(e.target.value)} /></label>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <SceltaVista viste={["elenco", "griglia"]} valore={pref.vistaVendite} scegli={(v) => cambia({ vistaVendite: v })} />
         <button className="bottone-chiaro" onClick={() => setPannello({ tipo: "carico", riga: null })}>Carico credito</button>
         {admin && <button className="bottone-chiaro" onClick={() => setPannello({ tipo: "saldo" })}>Saldo iniziale</button>}
         <a className="bottone-chiaro" href={`/diario/export?mese=${mese}&formato=xlsx`} download>Excel del mese</a>
@@ -168,24 +175,27 @@ export function DiarioView({ righe, opzioni, mese, oggi, io, saldoPrecedente, ad
       {errore && <p role="alert" className="text-errore">{errore}</p>}
       <p role="status" className="text-sm">{visibili.length} righe{inCorso ? ", salvataggio in corso" : ""}</p>
 
+      {pref.vistaVendite === "griglia" ? (
+        <Griglia nome="vendite" righe={visibili.filter((r) => r.updated_at !== "")} colonne={colonneGriglia(opzioni, puoModificare ? (r, v) => salva({ ...r, ...v }, r) : null)} />
+      ) : (<>
       {visibili.length === 0 ? <p className="pannello p-6">Nessuna riga con questi filtri.</p> : (
         <ul className="pannello">
           {giorni.map((g) => (
             <Fragment key={g}>
-              <li className="bg-inchiostro px-3 py-2 font-bold text-white first-letter:uppercase">{dataLunga(g)}</li>
+              <li className="bg-notte px-3 py-2 font-bold text-white first-letter:uppercase">{dataLunga(g)}</li>
               {mostrate.filter((r) => r.data === g).map((r) => {
                 const conta = r.tipo === "CARICO" || contaCassa(r, opzioni.tag);
                 const inAttesa = r.updated_at === "";
                 return (
                   <li key={r.id} className={`${inAttesa ? "entra" : ""} flex items-center gap-2 border-b border-linea px-3 ${conta ? "" : "bg-fondo"}`}>
-                    <button className="min-h-16 min-w-0 flex-1 py-2 text-left" disabled={inAttesa}
+                    <button className="min-h-16 min-w-0 flex-1 py-2 text-left" disabled={inAttesa || !puoModificare}
                       onClick={() => setPannello(r.tipo === "CARICO" ? { tipo: "carico", riga: r } : { tipo: "riga", riga: r })}>
                       <span className="block truncate font-semibold">{r.tipo === "CARICO" ? "Carico credito" : r.cliente || "Cliente non indicato"}</span>
                       <span className="block truncate text-sm">
                         {[r.operatore, r.tipo === "VENDITA" && r.categoria.toLowerCase(), r.tipo === "VENDITA" && metodo(r), r.cellulare, r.promo_attiva, r.note].filter(Boolean).join(", ")}
                       </span>
                     </button>
-                    {r.esito && <span className={`rounded-full px-3 py-1 text-sm font-semibold text-white ${r.esito === "OK" ? "bg-ok" : "bg-errore"}`}>{r.esito}</span>}
+                    {r.esito && <span className={`rounded-md px-2 py-0.5 text-sm font-medium text-white ${r.esito === "OK" ? "bg-ok" : "bg-errore"}`}>{r.esito}</span>}
                     {r.tag_id !== null && <span className="rounded-full bg-giallo px-3 py-1 text-sm font-semibold">
                       {opzioni.tag.find((x) => x.id === r.tag_id)?.valore ?? "Tag"}</span>}
                     <strong className={`w-24 text-right text-lg ${conta ? "" : "line-through"}`}>{euro(Math.abs(r.importo))}</strong>
@@ -200,6 +210,7 @@ export function DiarioView({ righe, opzioni, mese, oggi, io, saldoPrecedente, ad
       )}
       {mostrate.length < visibili.length &&
         <button className="bottone-chiaro w-full" onClick={() => setQuante(quante + PASSO)}>Mostra altre righe</button>}
+      </>)}
 
       {pannello?.tipo === "riga" && (
         <Drawer titolo="Modifica vendita" chiudi={() => setPannello(null)}>

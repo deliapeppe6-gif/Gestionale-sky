@@ -14,9 +14,9 @@ export function mostra(v: Cella | undefined, col: Col): string {
 export function Tabella({ risultato }: { risultato: Risultato }) {
   const { colonne, righe } = risultato;
   return (
-    <div className="max-h-[70dvh] overflow-auto overscroll-contain rounded-2xl bg-white">
+    <div className="max-h-[70dvh] overflow-auto overscroll-contain rounded-2xl bg-carta">
       <table className="w-full whitespace-nowrap text-left text-sm">
-        <thead className="sticky top-0 bg-inchiostro text-white">
+        <thead className="sticky top-0 bg-notte text-white">
           <tr>{colonne.map((c) => (
             <th key={c.chiave} scope="col" className={`px-3 py-3 ${c.col.tipo === "numero" ? "text-right" : ""}`}>{c.col.titolo}</th>
           ))}</tr>

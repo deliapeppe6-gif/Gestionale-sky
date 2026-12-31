@@ -1,27 +1,21 @@
 export type Ruolo = "admin" | "staff";
 export type NomeIcona = "home" | "dati" | "clienti" | "resi" | "cassa" | "diario" | "gare" | "turni" | "checklist" | "listino" | "impostazioni";
-export type VoceMenu = {
-  href: string; titolo: string; breve?: string; icona: NomeIcona; soloAdmin?: boolean;
-  colore: string;  // tinta viva della sezione: fascia del titolo e icona
-  sopra: string;   // colore del testo sulla tinta viva
-  azione: string;  // versione scura per pulsanti e testi, leggibile sul bianco
-};
+export type VoceMenu = { href: string; titolo: string; breve: string; icona: NomeIcona; gruppo: string; soloAdmin?: boolean; tinta: string };
 
-/** Unico punto in cui si aggiungono o spostano le voci del menu e si cambiano i colori delle sezioni.
- *  Resi resta giallo, Vendite blu e Gare verde come nei vecchi fogli.
- *  Le voci con `breve` compaiono anche nella barra in basso quando lo schermo è stretto. */
+/** Unico punto in cui si aggiungono o spostano le voci del menu.
+ *  `tinta` colora solo l'icona, per riconoscere la sezione senza affaticare. Resi, Vendite e Gare richiamano i vecchi fogli. */
 export const MENU: VoceMenu[] = [
-  { href: "/", titolo: "Dashboard", breve: "Home", icona: "home", colore: "#14213d", sopra: "#ffffff", azione: "#1f4fd8" },
-  { href: "/diario", titolo: "Vendite e ricariche", breve: "Vendite", icona: "diario", colore: "#2b5cf0", sopra: "#ffffff", azione: "#1f4fd8" },
-  { href: "/resi", titolo: "Resi / SOST", breve: "Resi", icona: "resi", colore: "#ffc21a", sopra: "#14213d", azione: "#14213d" },
-  { href: "/cassa", titolo: "Chiusure cassa", breve: "Cassa", icona: "cassa", colore: "#0c8276", sopra: "#ffffff", azione: "#0a6f65" },
-  { href: "/clienti", titolo: "Clienti", icona: "clienti", colore: "#b8289c", sopra: "#ffffff", azione: "#a01f87" },
-  { href: "/gare", titolo: "Report e gare", icona: "gare", colore: "#15803f", sopra: "#ffffff", azione: "#126c36" },
-  { href: "/dati", titolo: "Chiedi ai dati", icona: "dati", colore: "#7440e8", sopra: "#ffffff", azione: "#6531d6" },
-  { href: "/checklist", titolo: "Checklist", icona: "checklist", colore: "#cf2f60", sopra: "#ffffff", azione: "#b82553" },
-  { href: "/turni", titolo: "Turni", icona: "turni", colore: "#c74a06", sopra: "#ffffff", azione: "#ad3f04" },
-  { href: "/listino", titolo: "Listino e codici", icona: "listino", colore: "#0a7699", sopra: "#ffffff", azione: "#086785" },
-  { href: "/impostazioni", titolo: "Impostazioni", icona: "impostazioni", colore: "#4b5a7a", sopra: "#ffffff", azione: "#435170", soloAdmin: true },
+  { href: "/", titolo: "Dashboard", breve: "Home", icona: "home", gruppo: "Oggi", tinta: "#5b6b82" },
+  { href: "/diario", titolo: "Vendite e ricariche", breve: "Vendite", icona: "diario", gruppo: "Oggi", tinta: "#4a76b8" },
+  { href: "/resi", titolo: "Resi / SOST", breve: "Resi", icona: "resi", gruppo: "Oggi", tinta: "#a8842f" },
+  { href: "/cassa", titolo: "Chiusure cassa", breve: "Cassa", icona: "cassa", gruppo: "Oggi", tinta: "#3f8078" },
+  { href: "/checklist", titolo: "Checklist e scadenze", breve: "Checklist", icona: "checklist", gruppo: "Oggi", tinta: "#a35a6c" },
+  { href: "/clienti", titolo: "Clienti", breve: "Clienti", icona: "clienti", gruppo: "Archivio", tinta: "#8a6299" },
+  { href: "/listino", titolo: "Listino e codici", breve: "Listino", icona: "listino", gruppo: "Archivio", tinta: "#477f97" },
+  { href: "/dati", titolo: "Esplora dati", breve: "Dati", icona: "dati", gruppo: "Archivio", tinta: "#6f68ab" },
+  { href: "/gare", titolo: "Report e gare", breve: "Gare", icona: "gare", gruppo: "Gestione", tinta: "#4a8559" },
+  { href: "/turni", titolo: "Turni", breve: "Turni", icona: "turni", gruppo: "Gestione", tinta: "#a56b45" },
+  { href: "/impostazioni", titolo: "Impostazioni", breve: "Opzioni", icona: "impostazioni", gruppo: "Gestione", tinta: "#66727f" },
 ];
 
 export const voceAttiva = (percorso: string): VoceMenu =>

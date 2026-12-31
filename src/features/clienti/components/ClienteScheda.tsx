@@ -5,7 +5,7 @@ import { euro } from "@/features/cassa/model";
 import { STATI } from "@/features/resi/stati";
 import { dataLunga } from "@/lib/date";
 import { useAzione } from "@/lib/useAzione";
-import { salvaCliente, unisciClienti, type Cliente, type Scheda } from "../actions";
+import { anonimizzaCliente, salvaCliente, unisciClienti, type Cliente, type Scheda } from "../actions";
 
 const VUOTO: Cliente = { id: "", cod_clt: null, nome: "", cod_fiscale: null, partita_iva: null, telefono: null, email: null, note: null, updated_at: "" };
 
@@ -57,6 +57,8 @@ export function ClienteScheda({ scheda, admin, fatto }: { scheda: Scheda | null;
               {scheda.vendite.map((v) => <li key={v.id} className="px-3 py-2">{dataLunga(v.data)}, {v.categoria.toLowerCase()}, {euro(v.importo)}{v.esito && `, ${v.esito}`}</li>)}
             </ul>
             <p className="mt-1 text-sm">Le vendite si collegano da sole quando il cellulare è lo stesso della scheda.</p></section>
+          {admin && <button className="min-h-11 font-medium text-errore" disabled={inCorso} onClick={() => confirm("Cancellare per sempre i dati personali di questo cliente? Spariscono da scheda, resi, vendite e registro. Restano solo i numeri.") &&
+            esegui(() => anonimizzaCliente(c.id), undefined, fatto, "Dati personali cancellati")}>Cancella i dati personali</button>}
         </>
       )}
     </div>

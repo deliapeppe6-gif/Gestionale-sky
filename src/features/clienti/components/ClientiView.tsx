@@ -18,12 +18,12 @@ const FILTRI: Record<Vista, Filtro[]> = {
   doppi: [{ col: "duplicato", op: "uguale", val: "true" }],
 };
 
-export function ClientiView({ primi, admin }: { primi: Risultato; admin: boolean }) {
+export function ClientiView({ primi, admin, apri: daAprire, nuovo }: { primi: Risultato; admin: boolean; apri: string | null; nuovo: boolean }) {
   const [vista, setVista] = useState<Vista>("tutti");
   const [cerca, setCerca] = useState("");
   const [r, setR] = useState(primi);
   const [errore, setErrore] = useState<string | null>(null);
-  const [aperta, setAperta] = useState<{ scheda: Scheda | null } | "attesa" | null>(null);
+  const [aperta, setAperta] = useState<{ scheda: Scheda | null } | "attesa" | null>(nuovo ? { scheda: null } : null);
   const richiesta = useRef(0);
   const avviato = useRef(false);
 
@@ -50,6 +50,8 @@ export function ClientiView({ primi, admin }: { primi: Risultato; admin: boolean
     if (scheda) setAperta({ scheda });
     else { setAperta(null); setErrore("Scheda non disponibile. Riprova."); }
   }
+
+  useEffect(() => { if (daAprire) void apri(daAprire); /* solo all'apertura */ /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [daAprire]);
 
   return (
     <div className="space-y-4">
@@ -81,7 +83,7 @@ export function ClientiView({ primi, admin }: { primi: Risultato; admin: boolean
       {r.righe.length < r.totale && <button className="bottone-chiaro w-full" onClick={() => void carica(r.righe.length, r.righe)}>Mostra altri clienti</button>}
       {aperta && (
         <Drawer titolo={aperta !== "attesa" && !aperta.scheda ? "Nuovo cliente" : "Scheda cliente"} chiudi={() => setAperta(null)}>
-          {aperta === "attesa" ? <div className="h-64 bg-white motion-safe:animate-pulse" />
+          {aperta === "attesa" ? <div className="h-64 bg-carta motion-safe:animate-pulse" />
             : <ClienteScheda scheda={aperta.scheda} admin={admin} fatto={() => { setAperta(null); void carica(0, []); }} />}
         </Drawer>
       )}

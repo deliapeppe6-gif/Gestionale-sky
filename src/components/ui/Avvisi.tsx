@@ -3,26 +3,28 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { Icona } from "./Icona";
 
-type Avviso = { id: number; testo: string } | null;
+type Avviso = { id: number; testo: string; annulla?: () => void } | null;
 let attuale: Avviso = null;
 const ascolta = new Set<() => void>();
 const cambia = (a: Avviso) => { attuale = a; ascolta.forEach((f) => f()); };
 
-/** Conferma breve in basso, da chiamare solo quando il salvataggio è davvero riuscito. */
-export const avvisa = (testo: string) => cambia({ id: Date.now(), testo });
+/** Messaggio breve in basso. Con `annulla` resta più a lungo e offre di tornare indietro. */
+export const avvisa = (testo: string, annulla?: () => void) => cambia({ id: Date.now(), testo, annulla });
 
 export function Avvisi() {
   const a = useSyncExternalStore((f) => { ascolta.add(f); return () => { ascolta.delete(f); }; }, () => attuale, () => null);
   useEffect(() => {
     if (!a) return;
-    const t = setTimeout(() => attuale?.id === a.id && cambia(null), 2600);
+    const t = setTimeout(() => attuale?.id === a.id && cambia(null), a.annulla ? 6000 : 2800);
     return () => clearTimeout(t);
   }, [a]);
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-40 z-50 flex justify-center px-4 md:bottom-24 md:left-60 print:hidden">
+    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-36 z-50 flex justify-center px-4 md:bottom-6 md:left-60 print:hidden">
       {a && (
-        <p key={a.id} className="arriva flex items-center gap-3 rounded-full bg-inchiostro py-3 pl-3 pr-6 text-lg font-semibold text-white">
-          <span className="grid size-9 place-items-center rounded-full bg-ok"><span className="spunta"><Icona nome="ok" /></span></span>{a.testo}
+        <p key={a.id} className="arriva pointer-events-auto flex min-h-12 items-center gap-3 rounded-lg bg-notte px-4 text-white ring-1 ring-white/15">
+          {a.testo}
+          {a.annulla && <button className="min-h-12 px-2 font-semibold underline" onClick={() => { const f = a.annulla; cambia(null); f?.(); }}>Annulla</button>}
+          <button className="grid size-11 place-items-center" aria-label="Chiudi avviso" onClick={() => cambia(null)}><Icona nome="chiudi" className="size-4" /></button>
         </p>
       )}
     </div>

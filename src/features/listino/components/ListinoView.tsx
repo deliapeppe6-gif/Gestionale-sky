@@ -2,6 +2,8 @@
 
 import { useDeferredValue, useState } from "react";
 import { Chip } from "@/components/ui/Chip";
+import { Griglia } from "@/components/ui/Griglia";
+import { SceltaVista } from "@/components/ui/SceltaVista";
 import { Drawer } from "@/components/ui/Drawer";
 import { euro, leggiImporto } from "@/features/cassa/model";
 import { useAzione } from "@/lib/useAzione";
@@ -13,6 +15,9 @@ const VUOTA: VoceListino = { id: 0, categoria: "", codice: "", descrizione: "", 
 export function ListinoView({ voci, admin }: { voci: VoceListino[]; admin: boolean }) {
   const [cerca, setCerca] = useState("");
   const [categoria, setCategoria] = useState("");
+  const [griglia, setGriglia] = useState(false);
+  const rapida = useAzione();
+  const modifica = (v: VoceListino, x: Partial<VoceListino>) => rapida.esegui(() => salvaVoceListino({ ...v, ...x }, false), undefined, undefined, "Voce salvata");
   const [archiviate, setArchiviate] = useState(false);
   const [copiato, setCopiato] = useState<number | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
@@ -34,18 +39,24 @@ export function ListinoView({ voci, admin }: { voci: VoceListino[]; admin: boole
     <div className="space-y-4">
       <input className="campo min-h-14 text-lg" type="search" aria-label="Cerca nel listino" placeholder="Cerca codice, offerta o vincolo" value={cerca} onChange={(e) => setCerca(e.target.value)} />
       <Chip titolo="Categoria" valore={categoria} scegli={setCategoria} voci={[{ valore: "", testo: "Tutte" }, ...categorie.map((c) => ({ valore: c, testo: c.charAt(0) + c.slice(1).toLowerCase() }))]} />
-      {admin && <div className="flex flex-wrap gap-2">
+      {admin && <div className="flex flex-wrap items-center gap-2">
+        <SceltaVista viste={["elenco", "griglia"]} valore={griglia ? "griglia" : "elenco"} scegli={(v) => setGriglia(v === "griglia")} />
         <button className="bottone" onClick={() => setPannello(VUOTA)}>Nuova voce</button>
         <button className="bottone-chiaro" onClick={() => setPannello("importa")}>Importa CSV</button>
         <button className={archiviate ? "bottone" : "bottone-chiaro"} aria-pressed={archiviate} onClick={() => setArchiviate(!archiviate)}>Archiviate</button></div>}
+      {rapida.errore && <p role="alert" className="text-errore">{rapida.errore}</p>}
       {errore && <p role="alert" className="text-errore">{errore}</p>}
-      {visibili.length === 0 ? <p className="pannello p-6">Nessuna voce trovata.</p> : (
+      {griglia && admin ? <Griglia nome="listino" righe={visibili} apri={setPannello} colonne={[
+        { chiave: "codice", titolo: "Codice", valore: (v) => v.codice }, { chiave: "categoria", titolo: "Categoria", valore: (v) => v.categoria, modifica: { scelte: categorie.map((c) => ({ valore: c, testo: c })), salva: (v, x) => modifica(v, { categoria: x }) } },
+        { chiave: "descrizione", titolo: "Descrizione", valore: (v) => v.descrizione, modifica: { salva: (v, x) => modifica(v, { descrizione: x }) } },
+        { chiave: "importo", titolo: "Importo", tipo: "euro", valore: (v) => v.importo, modifica: { salva: (v, x) => modifica(v, { importo: x ? Number(x) : null }) } },
+        { chiave: "vincoli", titolo: "Vincoli", valore: (v) => v.vincoli, modifica: { salva: (v, x) => modifica(v, { vincoli: x }) } }]} /> : visibili.length === 0 ? <p className="pannello p-6">Nessuna voce trovata.</p> : (
         <ul className="divide-y divide-linea pannello">{visibili.map((v) => (
           <li key={v.id} className="flex items-center gap-3 px-3 py-2">
             <span className="min-w-0 flex-1"><strong className="select-text">{v.codice}</strong>
               <span className="block text-sm">{[v.descrizione, v.vincoli].filter(Boolean).join(", ")}</span></span>
             {v.importo !== null && <strong>{euro(v.importo)}</strong>}
-            <button className={`min-h-12 w-24 rounded-md font-semibold ${copiato === v.id ? "bg-ok text-white" : "border border-linea text-azione"}`} onClick={() => void copia(v)}>{copiato === v.id ? "Copiato" : "Copia"}</button>
+            <button className={`min-h-12 w-24 rounded-md font-semibold ${copiato === v.id ? "bg-ok text-su" : "border border-linea text-azione"}`} onClick={() => void copia(v)}>{copiato === v.id ? "Copiato" : "Copia"}</button>
             {admin && <button className="min-h-12 px-2 font-semibold text-azione" onClick={() => setPannello(v)}>Modifica</button>}
           </li>
         ))}</ul>

@@ -4,7 +4,7 @@ import type { Scadenza, VoceCheck } from "@/features/checklist/model";
 import { requireStaff } from "@/lib/auth";
 import { giornoValido, oggi, spostaGiorni } from "@/lib/date";
 
-export default async function Checklist({ searchParams }: { searchParams: Promise<{ giorno?: string }> }) {
+export default async function Checklist({ searchParams }: { searchParams: Promise<{ giorno?: string; nuova?: string }> }) {
   const p = await searchParams;
   const adesso = oggi();
   const giorno = giornoValido(p.giorno) && p.giorno <= adesso ? p.giorno : adesso;
@@ -23,7 +23,7 @@ export default async function Checklist({ searchParams }: { searchParams: Promis
   return (
     <>
       <Titolo testo="Checklist e scadenze" />
-      <ChecklistView key={giorno} giorno={giorno} oggi={adesso} limite={spostaGiorni(adesso, Number(avviso.data?.valore ?? 7))} voci={voci.data as VoceCheck[]}
+      <ChecklistView key={`${giorno}|${p.nuova}`} nuova={p.nuova === "1"} giorno={giorno} oggi={adesso} limite={spostaGiorni(adesso, Number(avviso.data?.valore ?? 7))} voci={voci.data as VoceCheck[]}
         spunte={spunte.data.map((s) => ({ voce_id: Number(s.voce_id), fatto_il: String(s.fatto_il), autore: (s.profiles as unknown as { nome: string } | null)?.nome ?? "" }))}
         scadenze={[...aperte.data, ...fatte.data] as Scadenza[]} persone={persone.data as { id: string; nome: string }[]} io={utente.nome} admin={utente.ruolo === "admin"} />
     </>

@@ -40,7 +40,11 @@ export async function schedaCliente(id: string): Promise<Scheda | null> {
 }
 
 export async function salvaCliente(c: Cliente, nuovo: boolean): Promise<string | null> {
-  const { supabase } = await requireStaff();
+  const { supabase, utente } = await requireStaff();
+  if (utente.ruolo !== "admin") {
+    const { data } = await supabase.from("permessi").select("concesso").eq("chiave", "clienti_modifica").maybeSingle();
+    if (data?.concesso === false) return "Non hai il permesso di modificare i clienti.";
+  }
   const t = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
   const codice = (v: unknown) => t(v, 30)?.replace(/\s/g, "").toUpperCase() ?? null;
   const valori = {
@@ -68,6 +72,15 @@ export async function unisciClienti(tieni: string, togli: string): Promise<strin
   const { supabase } = await requireAdmin();
   const { error } = await supabase.rpc("unisci_clienti", { tieni, togli });
   if (error) return "Unione non riuscita. Riprova.";
+  revalidatePath("/clienti");
+  return null;
+}
+
+/** Diritto alla cancellazione: toglie i dati personali da scheda, resi, vendite e registro. I numeri restano. */
+export async function anonimizzaCliente(id: string): Promise<string | null> {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.rpc("anonimizza_cliente", { quale: id });
+  if (error) return "Cancellazione non riuscita. Riprova.";
   revalidatePath("/clienti");
   return null;
 }

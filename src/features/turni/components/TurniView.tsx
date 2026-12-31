@@ -9,7 +9,7 @@ import { anomalie, ore, type Codice, type Persona, type Turno } from "../model";
 
 const breve = (d: string) => new Intl.DateTimeFormat("it-IT", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T00:00:00Z"));
 const num = (n: number) => String(n).replace(".", ",");
-const colore = (c: Codice | undefined) => (!c ? "" : c.lavoro ? "bg-azione text-white" : c.codice === "R" ? "bg-linea" : "bg-giallo");
+const colore = (c: Codice | undefined) => (!c ? "" : c.lavoro ? "bg-azione text-su" : c.codice === "R" ? "bg-linea" : "bg-giallo");
 
 export function TurniView({ giorni, mese, oggi, persone, turni, codici, minimo, pubblicato, bloccato, admin, io }: {
   giorni: string[]; mese: string; oggi: string; persone: Persona[]; turni: Turno[]; codici: Codice[]; minimo: number;
@@ -65,12 +65,12 @@ export function TurniView({ giorni, mese, oggi, persone, turni, codici, minimo, 
       {(admin || pubblicato) && (
         <div className="overflow-x-auto pannello">
           <table className="w-full border-collapse text-center text-sm">
-            <thead className="bg-inchiostro text-white"><tr><th className="sticky left-0 bg-inchiostro px-3 py-2 text-left">Nome</th>
+            <thead className="bg-notte text-white"><tr><th className="sticky left-0 bg-notte px-3 py-2 text-left">Nome</th>
               {mostrati.map((g) => <th key={g} className={`min-w-12 px-1 py-2 ${g === oggi ? "bg-azione" : ""}`}>{breve(g)}</th>)}
               <th className="px-3">Ore</th></tr></thead>
             <tbody>{persone.map((p) => (
               <tr key={p.id} className="border-b border-linea">
-                <th className={`sticky left-0 bg-white px-3 text-left ${p.id === io ? "text-azione" : ""}`}>{p.nome}</th>
+                <th className={`sticky left-0 bg-carta px-3 text-left ${p.id === io ? "text-azione" : ""}`}>{p.nome}</th>
                 {mostrati.map((g) => {
                   const t = visti.find((x) => x.data === g && x.profile_id === p.id);
                   const c = codici.find((x) => x.codice === t?.codice);

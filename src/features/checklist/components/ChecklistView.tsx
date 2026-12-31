@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useOptimistic, useState } from "react";
 import { Anello } from "@/components/ui/Anello";
 import { Chip } from "@/components/ui/Chip";
+import { usaPermesso } from "@/features/preferenze/Contesto";
 import { Drawer } from "@/components/ui/Drawer";
 import { dataLunga, dataOra } from "@/lib/date";
 import { useAzione } from "@/lib/useAzione";
@@ -13,8 +14,8 @@ import { CATEGORIE, minuscolo, ordina, RICORRENZE, situazione, TIPI, type Scaden
 type Persona = { id: string; nome: string };
 type Filtro = "aperte" | "scadute" | "vicine" | "fatte";
 
-export function ChecklistView({ giorno, oggi, limite, voci, spunte, scadenze, persone, io, admin }: {
-  giorno: string; oggi: string; limite: string; voci: VoceCheck[]; spunte: Spunta[]; scadenze: Scadenza[]; persone: Persona[]; io: string; admin: boolean;
+export function ChecklistView({ giorno, oggi, limite, voci, spunte, scadenze, persone, io, admin, nuova }: {
+  giorno: string; oggi: string; limite: string; voci: VoceCheck[]; spunte: Spunta[]; scadenze: Scadenza[]; persone: Persona[]; io: string; admin: boolean; nuova: boolean;
 }) {
   const router = useRouter();
   const { errore, esegui } = useAzione();
@@ -23,7 +24,8 @@ export function ChecklistView({ giorno, oggi, limite, voci, spunte, scadenze, pe
   const [lista, segnaScadenza] = useOptimistic(scadenze, (a: Scadenza[], x: { id: string; fatta: boolean }) =>
     a.map((s) => (s.id === x.id ? { ...s, fatto_il: x.fatta ? new Date().toISOString() : null } : s)));
   const [filtro, setFiltro] = useState<Filtro>("aperte");
-  const [aperta, setAperta] = useState<Scadenza | "nuova" | "voci" | null>(null);
+  const puoScadenze = usaPermesso("scadenze_gestisci");
+  const [aperta, setAperta] = useState<Scadenza | "nuova" | "voci" | null>(nuova ? "nuova" : null);
 
   const attive = voci.filter((v) => v.attivo);
   const conta = (q: string) => lista.filter((s) => situazione(s, oggi, limite) === q).length;
@@ -62,7 +64,7 @@ export function ChecklistView({ giorno, oggi, limite, voci, spunte, scadenze, pe
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-xl font-bold">Scadenze</h2><button className="bottone" onClick={() => setAperta("nuova")}>Nuova scadenza</button></div>
+          <h2 className="text-xl font-bold">Scadenze</h2>{puoScadenze && <button className="bottone" onClick={() => setAperta("nuova")}>Nuova scadenza</button>}</div>
         <Chip<Filtro> titolo="Mostra" valore={filtro} scegli={setFiltro} voci={[{ valore: "aperte", testo: "Da fare" }, { valore: "scadute", testo: `Scadute ${conta("scadute")}` },
           { valore: "vicine", testo: `In arrivo ${conta("vicine")}` }, { valore: "fatte", testo: "Completate" }]} />
         {visibili.length === 0 ? <p className="pannello p-6">Nessuna scadenza qui.</p> : (
@@ -76,8 +78,8 @@ export function ChecklistView({ giorno, oggi, limite, voci, spunte, scadenze, pe
                   <span className="block font-semibold">{s.titolo}</span>
                   <span className="block text-sm">{[minuscolo(s.categoria), s.scadenza && dataLunga(s.scadenza), s.ricorrenza && `si ripete, ${s.ricorrenza.toLowerCase()}`,
                     persone.find((p) => p.id === s.assegnato_a)?.nome].filter(Boolean).join(", ")}</span></button>
-                {s.priorita === "ALTA" && !s.fatto_il && <span className="rounded-full bg-errore px-3 py-1 text-sm font-semibold text-white">Alta</span>}
-                {st === "scadute" && <span className="rounded-full bg-errore px-3 py-1 text-sm font-semibold text-white">Scaduta</span>}
+                {s.priorita === "ALTA" && !s.fatto_il && <span className="rounded-full bg-errore px-3 py-1 text-sm font-semibold text-su">Alta</span>}
+                {st === "scadute" && <span className="rounded-full bg-errore px-3 py-1 text-sm font-semibold text-su">Scaduta</span>}
                 {st === "vicine" && <span className="rounded-full bg-giallo px-3 py-1 text-sm font-semibold">In arrivo</span>}
               </li>
             );

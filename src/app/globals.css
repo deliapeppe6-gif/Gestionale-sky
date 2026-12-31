@@ -1,50 +1,75 @@
 @import "tailwindcss";
 
+/* Colori pensati per molte ore davanti allo schermo: superfici neutre, tinte smorzate, contrasto alto solo sul testo.
+   I valori veri stanno sotto, uno per il tema chiaro e uno per quello scuro. */
 @theme {
-  --color-inchiostro: #14213d;
-  --color-fondo: #f2f4f9;
-  --color-linea: #d7dcea;
-  --color-azione: #1f4fd8;
-  --color-giallo: #ffc21a;
-  --color-errore: #c02626;
-  --color-ok: #15803f;
+  --color-carta: #ffffff;
+  --color-fondo: #f3f4f6;
+  --color-linea: #dfe3e8;
+  --color-inchiostro: #1d2530;
+  --color-tenue: #56606e;
+  --color-notte: #232c39;
+  --color-azione: #2f5f98;
+  --color-su: #ffffff;
+  --color-giallo: #f3e3b8;
+  --color-ok: #2c7554;
+  --color-errore: #ab4038;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  /* su iPad è San Francisco arrotondato, già nel sistema: nessun font da scaricare */
-  --font-tondo: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:root { color-scheme: light; --tinta: #2f5f98; --tinta-scura: #93b7e3; --color-azione: var(--tinta); }
+:root:has([data-tinta="verde"]) { --tinta: #2b6f5e; --tinta-scura: #86c4b1; }
+:root:has([data-tinta="prugna"]) { --tinta: #74508c; --tinta-scura: #c3a5d8; }
+:root:has([data-tinta="terra"]) { --tinta: #8a5538; --tinta-scura: #dcae92; }
+:root:has([data-tinta="grafite"]) { --tinta: #46536a; --tinta-scura: #aab8cf; }
+:root:has([data-testo="grande"]) { font-size: 112.5%; }
+
+/* le due liste devono restare uguali: la prima segue l'iPad, la seconda la scelta fatta in Impostazioni */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has([data-tema="chiaro"])) {
+    color-scheme: dark; --color-carta: #1f262f; --color-fondo: #161b22; --color-linea: #343d49; --color-inchiostro: #e3e7ed; --color-tenue: #a3adba;
+    --color-notte: #10141a; --color-azione: var(--tinta-scura); --color-su: #131a24; --color-giallo: #4b4022; --color-ok: #83c7a4; --color-errore: #eb9f96;
+  }
+}
+:root:has([data-tema="scuro"]) {
+  color-scheme: dark; --color-carta: #1f262f; --color-fondo: #161b22; --color-linea: #343d49; --color-inchiostro: #e3e7ed; --color-tenue: #a3adba;
+  --color-notte: #10141a; --color-azione: var(--tinta-scura); --color-su: #131a24; --color-giallo: #4b4022; --color-ok: #83c7a4; --color-errore: #eb9f96;
 }
 
 body { @apply bg-fondo text-inchiostro antialiased; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
-h1, h2, h3, strong, button, .bottone, .bottone-chiaro { font-family: var(--font-tondo); }
 button, a, summary, label { touch-action: manipulation; }
 
-/* bersagli touch >= 48px e testo 16px (niente zoom automatico su iPad) */
+/* bersagli touch >= 44px e testo 16px (niente zoom automatico su iPad) */
 @layer components {
-  .titolo { font-family: var(--font-tondo); @apply font-extrabold leading-tight tracking-tight; }
-  .sfondo { background: color-mix(in srgb, var(--sez, #14213d) 7%, #f8f9fc); }
-  .pannello { @apply overflow-hidden rounded-2xl bg-white; }
-  .campo { @apply min-h-12 w-full rounded-xl border-2 border-linea bg-white px-3 text-base text-inchiostro transition-colors focus:border-azione; }
-  .etichetta { @apply mb-1 block text-sm font-semibold; }
-  .premi, .bottone, .bottone-chiaro { @apply transition-[scale,background-color,border-color,color] duration-150 active:scale-94; }
-  .bottone { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-azione px-5 font-semibold text-white disabled:opacity-50; }
-  .bottone-chiaro { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-linea bg-white px-4 font-semibold text-inchiostro disabled:opacity-50; }
+  .titolo { @apply font-semibold leading-tight tracking-tight; }
+  .pannello { @apply overflow-hidden rounded-xl border border-linea bg-carta; }
+  .campo { @apply min-h-11 w-full rounded-lg border border-linea bg-carta px-3 text-base text-inchiostro transition-colors focus:border-azione; }
+  .etichetta { @apply mb-1 block text-sm font-medium text-tenue; }
+  .premi, .bottone, .bottone-chiaro { @apply transition-[scale,background-color,border-color,color] duration-150 active:scale-97; }
+  .bottone { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-azione px-4 font-medium text-su disabled:opacity-50; }
+  .bottone-chiaro { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-linea bg-carta px-4 font-medium text-inchiostro disabled:opacity-50; }
+  [data-densita="compatta"] :is(.campo, .bottone, .bottone-chiaro) { min-height: 2.5rem; }
+  [data-densita="compatta"] :is(li, tr) .min-h-16 { min-height: 3rem; }
 }
 
-:focus-visible { outline: 3px solid var(--color-azione); outline-offset: 2px; }
-input[type="checkbox"] { accent-color: var(--color-ok); }
+:focus-visible { outline: 2px solid var(--color-azione); outline-offset: 2px; }
+input[type="checkbox"] { accent-color: var(--color-azione); }
 summary { list-style-position: inside; }
 
-/* il movimento risponde a un gesto o mostra una quantità; con "Riduci movimento" si spegne */
+/* il movimento risponde a un gesto o mostra una quantità; si spegne dall'iPad o da Impostazioni */
 @media (prefers-reduced-motion: no-preference) {
-  .barra, .gradino { animation: cresci 420ms cubic-bezier(.2, .9, .3, 1.15) both; transform-origin: bottom; }
-  .arriva { animation: arriva 380ms cubic-bezier(.2, .9, .3, 1.35) both; }
-  .spunta { animation: spunta 420ms 90ms cubic-bezier(.2, .9, .3, 1.6) both; }
-  .entra { animation: entra 260ms ease-out both; }
-  dialog[open] { animation: scorri 260ms cubic-bezier(.2, .8, .2, 1) both; }
-  dialog[open]::backdrop { animation: sfuma 200ms ease-out both; }
+  :root:not(:has([data-movimento="no"])) {
+    .barra, .gradino { animation: cresci 380ms ease-out both; transform-origin: bottom; }
+    .arriva { animation: arriva 260ms ease-out both; }
+    .spunta { animation: spunta 220ms ease-out both; }
+    .entra { animation: entra 700ms ease-out both; }
+    dialog[open], .pannello-laterale { animation: scorri 220ms ease-out both; }
+    dialog[open]::backdrop { animation: sfuma 200ms ease-out both; }
+  }
 }
 @keyframes cresci { from { transform: scaleY(0); } }
-@keyframes arriva { from { transform: translateY(40px) scale(.9); opacity: 0; } }
-@keyframes spunta { from { transform: scale(0) rotate(-40deg); } }
-@keyframes entra { from { background-color: color-mix(in srgb, var(--color-ok) 30%, white); transform: translateY(-8px); } }
-@keyframes scorri { from { transform: translateX(60px); opacity: 0; } }
+@keyframes arriva { from { transform: translateY(16px); opacity: 0; } }
+@keyframes spunta { from { transform: scale(.6); opacity: 0; } }
+@keyframes entra { from { background-color: color-mix(in srgb, var(--color-ok) 28%, var(--color-carta)); } }
+@keyframes scorri { from { transform: translateX(40px); opacity: 0; } }
 @keyframes sfuma { from { opacity: 0; } }

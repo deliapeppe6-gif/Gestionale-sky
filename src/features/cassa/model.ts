@@ -39,8 +39,8 @@ export function stato(diff: number | null, tolleranza: number): Stato {
 
 export const SEMAFORO: Record<Stato, { testo: string; classe: string }> = {
   "da-contare": { testo: "Da contare", classe: "bg-linea text-inchiostro" },
-  quadrata: { testo: "Quadrata", classe: "bg-ok text-white" },
-  ammanco: { testo: "Ammanco", classe: "bg-errore text-white" },
+  quadrata: { testo: "Quadrata", classe: "bg-ok/20 text-inchiostro" },
+  ammanco: { testo: "Ammanco", classe: "bg-errore text-su" },
   eccedenza: { testo: "Eccedenza", classe: "bg-giallo text-inchiostro" },
 };
 

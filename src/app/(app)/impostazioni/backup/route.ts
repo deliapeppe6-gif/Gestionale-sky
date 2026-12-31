@@ -3,7 +3,7 @@ import { oggi } from "@/lib/date";
 
 // tabella e colonne che ne ordinano le righe in modo stabile
 const TABELLE: [string, string[]][] = [
-  ["profiles", ["id"]], ["opzioni", ["id"]], ["parametri", ["chiave"]], ["clienti", ["id"]], ["clienti_codici", ["cod_clt"]], ["resi", ["id"]], ["resi_eventi", ["id"]],
+  ["profiles", ["id"]], ["opzioni", ["id"]], ["parametri", ["chiave"]], ["permessi", ["chiave"]], ["impostazioni", ["chiave"]], ["clienti", ["id"]], ["clienti_codici", ["cod_clt"]], ["resi", ["id"]], ["resi_eventi", ["id"]],
   ["cassa_mesi", ["mese"]], ["chiusure", ["data"]], ["ricariche_mesi", ["mese"]], ["diario", ["id"]], ["gare", ["mese"]], ["gara_soglie", ["mese", "livello"]],
   ["gara_voci", ["id"]], ["gara_inserimenti", ["voce_id", "data", "operatore"]], ["gara_giornaliero", ["data"]], ["listino", ["id"]], ["turni_codici", ["codice"]],
   ["turni_mesi", ["mese"]], ["turni", ["id"]], ["checklist_voci", ["id"]], ["checklist_spunte", ["voce_id", "data"]], ["promemoria", ["id"]], ["viste", ["id"]],
