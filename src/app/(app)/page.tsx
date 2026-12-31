@@ -1,12 +1,14 @@
+import { Suspense } from "react";
 import { requireStaff } from "@/lib/auth";
 import { dataLunga, oggi } from "@/lib/date";
 import { riepilogo } from "@/features/dashboard/queries";
+import { VisteFissate } from "@/features/dati/components/VisteFissate";
 
 const euro = (n: number) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(n);
 const num = (n: number) => new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 }).format(n);
 
 export default async function Dashboard() {
-  const { supabase } = await requireStaff();
+  const { supabase, utente } = await requireStaff();
   const r = await riepilogo(supabase);
   const punti = Number(r.gara?.punti_totali ?? 0);
   const prossima = r.soglie.find((s) => Number(s.punti_min) > punti);
@@ -26,6 +28,10 @@ export default async function Dashboard() {
           </div>
         ))}
       </dl>
+
+      <Suspense fallback={<div className="h-28 bg-white motion-safe:animate-pulse" />}>
+        <VisteFissate db={supabase} utente={utente} />
+      </Suspense>
 
       <section>
         <h2 className="mb-2 text-lg font-bold">Gara del mese</h2>
