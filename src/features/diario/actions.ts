@@ -18,7 +18,8 @@ export async function salvaRiga(ricevuti: Valori, modifica: { id: string; update
 
   if (!modifica) {
     // l'id nasce sull'iPad: se si ripete un invio già arrivato, il database lo riconosce e non crea doppioni
-    const { error } = await supabase.from("diario").insert(idNuovo ? { ...letto.valori, id: idNuovo } : letto.valori);
+    const riga: Valori & { id?: string } = idNuovo ? { ...letto.valori, id: idNuovo } : letto.valori;
+    const { error } = await supabase.from("diario").insert(riga);
     if (error?.code === "23505") {
       aggiorna();
       return GIA_SALVATA;
